@@ -1,73 +1,299 @@
-# Welcome to your Lovable project
+WealthWise — Personal Finance Adviser AI Agent System
+🧠 AI-Powered Personal Finance Guidance & Autonomous Financial Agents
 
-## Project info
+Modern • Scalable • Secure • Multi-Agent • Fullstack AI System
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+🎯 Table of Contents
 
-## How can I edit this code?
+About
 
-There are several ways of editing your application.
+Project Badges
 
-**Use Lovable**
+Architecture Diagram
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+Tech Stack
 
-Changes made via Lovable will be committed automatically to this repo.
+Project Structure
 
-**Use your preferred IDE**
+Features
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+Backend Setup
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+Frontend Setup
 
-Follow these steps:
+Docker Setup
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+API Documentation
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+Environment Variables
 
-# Step 3: Install the necessary dependencies.
-npm i
+License
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+🚀 About
 
-**Edit a file directly in GitHub**
+WealthWise is an advanced AI-driven personal finance advisor platform that helps users analyze spending, plan budgets, optimize savings, and run autonomous agents for financial tasks.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+It includes:
 
-**Use GitHub Codespaces**
+✔ AI Agents (budgeting, investment insights, spending analysis)
+✔ Vector Databases (Chroma, Pinecone, Milvus)
+✔ Task automation using Celery
+✔ User authentication
+✔ Observability & Safety pipelines
+✔ Secure payment integrations
+✔ Full React + Vite frontend
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+🏷️ Project Badges
+[![Python](https://img.shields.io/badge/Python-3.10+-blue)]()
+[![Django](https://img.shields.io/badge/Django-4.x-green)]()
+[![FastAPI-Style DRF](https://img.shields.io/badge/API-REST%20Framework-orange)]()
+[![Docker](https://img.shields.io/badge/Docker-Ready-blue)]()
+[![Celery](https://img.shields.io/badge/Celery-Workers-red)]()
+[![AI-Agents](https://img.shields.io/badge/AI-Agents-purple)]()
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow)]()
 
-## What technologies are used for this project?
+🏗️ Architecture Diagram
+┌──────────────────────────────┐
+│ Frontend (Vite) │
+│ React • Redux • Hooks │
+└─────────────┬────────────────┘
+│ REST API Calls
+▼
+┌──────────────────────────────────────────────────────────────┐
+│ Django Backend │
+│ ┌───────────────────────────┬──────────────────────────────┐ │
+│ │ Authentication & Users │ AI Agents Engine │ │
+│ │ (JWT, Permissions) │ (OpenAI, HF, LangChain) │ │
+│ └───────────────────────────┴──────────────────────────────┘ │
+│ ┌───────────────────────────┬──────────────────────────────┐ │
+│ │ Payments │ Welcome Image Generator │ │
+│ │ (Stripe/Gateway) │ (Cache + Static assets) │ │
+│ └───────────────────────────┴──────────────────────────────┘ │
+│ ┌───────────────────────────┬──────────────────────────────┐ │
+│ │ Vector Stores │ Observability │ │
+│ │ (Chroma • Pinecone • Milvus) │ (Logs • Metrics • Tracing) │ │
+│ └───────────────────────────┴──────────────────────────────┘ │
+└──────────────────────────────────────────────────────────────┘
+│ Celery Tasks / Async Jobs
+▼
+Redis / Worker Cluster
 
-This project is built with:
+🧰 Tech Stack
+Backend (AI + API)
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Python 3.10+
 
-## How can I deploy this project?
+Django + Django REST Framework
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+Celery + Redis
 
-## Can I connect a custom domain to my Lovable project?
+Vector databases (Chroma, Pinecone, Milvus)
 
-Yes, you can!
+OpenAI, HuggingFace, LangChain integrations
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+Docker & Docker Compose
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Observability (logging, metrics, tracing)
+
+Frontend
+
+React + Vite
+
+Redux Toolkit
+
+Axios
+
+React Query
+
+Tailwind-ready structure
+
+📁 Project Structure (Simplified)
+
+Your full structure was preserved but here is a readable version:
+
+ai-agents-fullstack/
+├── backend/ # Django + AI Agents
+├── frontend/ # React + Vite UI
+├── nginx/ # Reverse proxy
+├── infra/ # Infra-as-code (IaC)
+├── jenkins/ # CI/CD pipeline
+├── docker-compose.yml
+└── README.md
+
+✨ Features
+
+✔ Autonomous Financial Agents
+✔ Spend Categorization
+✔ Budget Planner
+✔ AI-Powered Recommendations
+✔ Secure Auth (tokens)
+✔ Realtime Agent Runner
+✔ Vector Search for financial documents
+✔ Stripe / Payment Integration
+✔ Image generation endpoint
+✔ Monitoring + Safety + Moderation layer
+
+⚙️ Backend Setup
+
+1. Clone Repo
+   git clone https://github.com/your/repo.git
+   cd ai-agents-fullstack/backend
+
+2. Create Virtual Environment
+   python -m venv venv
+   source venv/bin/activate # Linux/Mac
+   venv\Scripts\activate # Windows
+
+3. Install Dependencies
+   pip install -r requirements.txt
+
+4. Set Environment Variables
+
+Copy .env.example → .env
+
+5. Run Migrations
+   python manage.py migrate
+
+6. Start Local Server
+   python manage.py runserver
+
+7. Start Celery Worker & Beat
+   celery -A project.settings.celery worker -l info
+   celery -A project.settings.celery beat -l info
+
+🎨 Frontend Setup
+
+1. Install Packages
+   cd ../frontend
+   npm install
+
+2. Start Dev Server
+   npm run dev
+
+3. Access Frontend
+   http://localhost:5173
+
+🐳 Docker Setup (Full Stack)
+Start all services
+docker-compose up -d --build
+
+Services included:
+
+Django backend
+
+Celery worker
+
+Celery beat
+
+Redis
+
+React frontend
+
+Nginx gateway
+
+📘 API Documentation (Markdown)
+
+Below is a clean markdown-friendly API reference.
+
+🔐 Auth API
+POST /api/v1/users/auth/login/
+
+Authenticate user
+Body:
+
+{
+"email": "user@example.com",
+"password": "password123"
+}
+
+POST /api/v1/users/auth/register/
+
+Register new user
+Body:
+
+{
+"email": "user@example.com",
+"password": "password123",
+"name": "John Doe"
+}
+
+🖼️ Welcome Image API
+GET /api/v1/welcome/
+
+Returns cached welcome image metadata
+Response
+
+{
+"image_url": "/static/welcome/ai_agent_welcome.png",
+"cached": true
+}
+
+🤖 AI Agents API
+GET /api/v1/agents/
+
+List all available AI agents
+Response
+
+[
+{
+"id": 1,
+"name": "Budget Planner",
+"description": "Helps you plan budgets."
+}
+]
+
+POST /api/v1/agents/run/
+
+Run a specific agent
+Body:
+
+{
+"agent_id": 1,
+"input": "Analyze my last 3 months spending"
+}
+
+Response
+
+{
+"task_id": "celery-task-id-123"
+}
+
+📊 Payments API
+POST /api/v1/payments/charge/
+
+Create a payment
+Body:
+
+{
+"amount": 5000,
+"currency": "USD"
+}
+
+🔍 Vectorstore API
+
+All providers follow:
+
+POST /api/v1/vector/search/
+{
+"query": "investment strategies for beginners"
+}
+
+🔧 Environment Variables
+
+Backend .env
+
+SECRET_KEY=yourkey
+DEBUG=True
+DB_URL=...
+REDIS_URL=redis://localhost:6379
+OPENAI_API_KEY=...
+PINECONE_API_KEY=...
+STRIPE_SECRET_KEY=...
+
+Frontend .env
+
+VITE_API_BASE_URL=http://localhost:8000/api/v1
+
+📄 License
+
+MIT License — free to use and modify.
