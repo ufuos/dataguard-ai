@@ -2,8 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-/* WealthWise Design System - Premium Fintech Aesthetic */
+
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Playfair+Display:wght@500;600;700&display=swap');
+
+/* WealthWise Design System - Premium Fintech Aesthetic */
 
 @layer base {
   :root {
@@ -54,13 +56,13 @@
     --gold-glow: 0 0 40px hsl(45 93% 47% / 0.3);
     --navy: 222 47% 11%;
     --navy-light: 222 47% 18%;
-    
+
     /* Gradients */
     --gradient-gold: linear-gradient(135deg, hsl(45 93% 47%), hsl(38 92% 58%));
     --gradient-navy: linear-gradient(180deg, hsl(222 47% 14%), hsl(222 47% 8%));
     --gradient-card: linear-gradient(135deg, hsl(222 47% 16%), hsl(222 47% 12%));
     --gradient-glow: radial-gradient(ellipse at center, hsl(45 93% 47% / 0.15), transparent 70%);
-    
+
     /* Shadows */
     --shadow-sm: 0 2px 8px hsl(222 47% 5% / 0.3);
     --shadow-md: 0 4px 16px hsl(222 47% 5% / 0.4);
@@ -109,7 +111,12 @@
     font-family: 'DM Sans', system-ui, sans-serif;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: 'Playfair Display', serif;
     @apply font-semibold tracking-tight;
   }
@@ -171,9 +178,12 @@
 }
 
 @keyframes float {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(-10px);
   }
@@ -183,6 +193,7 @@
   0% {
     background-position: -200% 0;
   }
+
   100% {
     background-position: 200% 0;
   }
@@ -192,6 +203,7 @@
   from {
     box-shadow: 0 0 20px hsl(45 93% 47% / 0.2);
   }
+
   to {
     box-shadow: 0 0 40px hsl(45 93% 47% / 0.4);
   }

@@ -1,0 +1,70 @@
+# ========================================
+# Django & Python
+# ========================================
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# SQLite fallback (just in case)
+db.sqlite3
+db.sqlite3-journal
+
+# Virtual environments
+.env/
+.venv/
+venv/
+ENV/
+env/
+
+# Django stuff
+/staticfiles/
+/media/
+/logs/
+*.log
+*.pot
+
+# Migrations cache
+*/migrations/__pycache__/
+*/migrations/*.pyc
+# Keep migrations but ignore compiled artifacts
+# Uncomment the next line only if you want to ignore auto-generated migrations
+# */migrations/
+
+# Environment variables
+.env
+*.env
+
+# IDE junk
+.vscode/
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# ========================================
+# PostgreSQL
+# ========================================
+pgdata/
+*.dump
+
+# ========================================
+# Docker
+# ========================================
+/docker-data/
+/docker-compose.override.yml
+
+# ========================================
+# Poetry
+# ========================================
+.poetry/
+poetry.lock
+
+# If using pip-tools
+*.txt.backup
