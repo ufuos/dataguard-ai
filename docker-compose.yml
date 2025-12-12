@@ -1,0 +1,66 @@
+version: '3.8'
+networks:
+- app-network
+ports:
+- "8000:8000"
+
+
+frontend:
+build:
+context: ./frontend
+dockerfile: Dockerfile
+env_file: .env
+volumes:
+- ./frontend:/app/frontend:rw
+ports:
+- "5173:5173"
+networks:
+- app-network
+
+
+nginx:
+build: ./nginx
+depends_on:
+- backend
+- frontend
+ports:
+- "80:80"
+networks:
+- app-network
+
+
+celery:
+build:
+context: ./backend
+dockerfile: Dockerfile
+env_file: .env
+command: celery -A project.celery worker --loglevel=info
+depends_on:
+- redis
+- backend
+networks:
+- app-network
+
+
+jenkins:
+image: jenkins/jenkins:lts
+user: root
+volumes:
+- jenkins_data:/var/jenkins_home
+- /var/run/docker.sock:/var/run/docker.sock
+ports:
+- "8080:8080"
+networks:
+- app-network
+
+
+volumes:
+postgres_data:
+static_volume:
+media_volume:
+jenkins_data:
+
+
+networks:
+app-network:
+driver: bridge

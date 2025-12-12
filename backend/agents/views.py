@@ -1,16 +1,31 @@
-from django.shortcuts import render
-
-# Create your views here.
 # agents/views.py
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.views import APIView
 from django.shortcuts import get_object_or_404
 from django.db import transaction
 
 from . import models, serializers
 from .tasks import run_agent_task
+from vectorstore.utils import get_vectorstore_provider
+from safety.guardrails import AIGuardrails
+
+vectorstore = get_vectorstore_provider()
+guardrails = AIGuardrails()
+
+
+def run_agent_response(user_input: str):
+    """
+    Example function to validate and generate an AI response using guardrails.
+    """
+    # Generate AI output (replace this with actual LLM or agent call)
+    ai_response = "Some AI-generated output..."
+    # Enforce safety/guardrails on the AI response
+    safe_response = guardrails.enforce(ai_response)
+    return safe_response
+
 
 class AgentViewSet(viewsets.ModelViewSet):
     """
@@ -77,3 +92,11 @@ class AgentViewSet(viewsets.ModelViewSet):
                 return Response({"status": "completed", "result": result}, status=status.HTTP_200_OK)
             except Exception as exc:
                 return Response({"status": "error", "detail": str(exc)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+class QueryVectorStoreView(APIView):
+    def post(self, request):
+        query = request.data.get("query")
+        top_k = int(request.data.get("top_k", 5))
+        results = vectorstore.query(query, top_k)
+        return Response({"results": results})

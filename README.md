@@ -1,7 +1,21 @@
 WealthWise — Personal Finance Adviser AI Agent System
-🧠 AI-Powered Personal Finance Guidance & Autonomous Financial Agents
 
-Modern • Scalable • Secure • Multi-Agent • Fullstack AI System
+🧠 AI-Powered Personal Finance Guidance & Autonomous Multi-Agents
+Modern • Scalable • Secure • Dockerized • Fullstack AI Platform
+
+🔥 Project - Deployment & Infra
+
+This repository contains a full-stack project (Django backend + Vite React frontend) with dockerized services and an Nginx reverse proxy for production-grade deployment.
+
+⚡ Quickstart (Local using Docker Compose)
+# 1. Copy environment file
+cp .env.example .env
+
+# 2. Make scripts executable
+chmod +x scripts/*.sh
+
+# 3. Build and start everything
+docker-compose up -d --build
 
 🎯 Table of Contents
 
@@ -31,269 +45,182 @@ License
 
 🚀 About
 
-WealthWise is an advanced AI-driven personal finance advisor platform that helps users analyze spending, plan budgets, optimize savings, and run autonomous agents for financial tasks.
+WealthWise is an AI-driven personal finance advisor designed to help users:
 
-It includes:
-
-✔ AI Agents (budgeting, investment insights, spending analysis)
-✔ Vector Databases (Chroma, Pinecone, Milvus)
-✔ Task automation using Celery
-✔ User authentication
-✔ Observability & Safety pipelines
-✔ Secure payment integrations
-✔ Full React + Vite frontend
+✔ Analyze spending
+✔ Plan budgets
+✔ Optimize savings
+✔ Execute autonomous financial agents
+✔ Use vector search for insights
+✔ Automate tasks with Celery
+✔ View analytics via the React/Vite dashboard
 
 🏷️ Project Badges
-[![Python](https://img.shields.io/badge/Python-3.10+-blue)]()
-[![Django](https://img.shields.io/badge/Django-4.x-green)]()
-[![FastAPI-Style DRF](https://img.shields.io/badge/API-REST%20Framework-orange)]()
-[![Docker](https://img.shields.io/badge/Docker-Ready-blue)]()
-[![Celery](https://img.shields.io/badge/Celery-Workers-red)]()
-[![AI-Agents](https://img.shields.io/badge/AI-Agents-purple)]()
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow)]()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 🏗️ Architecture Diagram
-┌──────────────────────────────┐
-│ Frontend (Vite) │
-│ React • Redux • Hooks │
-└─────────────┬────────────────┘
-│ REST API Calls
-▼
-┌──────────────────────────────────────────────────────────────┐
-│ Django Backend │
-│ ┌───────────────────────────┬──────────────────────────────┐ │
-│ │ Authentication & Users │ AI Agents Engine │ │
-│ │ (JWT, Permissions) │ (OpenAI, HF, LangChain) │ │
-│ └───────────────────────────┴──────────────────────────────┘ │
-│ ┌───────────────────────────┬──────────────────────────────┐ │
-│ │ Payments │ Welcome Image Generator │ │
-│ │ (Stripe/Gateway) │ (Cache + Static assets) │ │
-│ └───────────────────────────┴──────────────────────────────┘ │
-│ ┌───────────────────────────┬──────────────────────────────┐ │
-│ │ Vector Stores │ Observability │ │
-│ │ (Chroma • Pinecone • Milvus) │ (Logs • Metrics • Tracing) │ │
-│ └───────────────────────────┴──────────────────────────────┘ │
-└──────────────────────────────────────────────────────────────┘
-│ Celery Tasks / Async Jobs
-▼
-Redis / Worker Cluster
+flowchart TD
+    A[Frontend - React + Vite] -->|REST API| B[Django Backend]
+    B --> C[(PostgreSQL DB)]
+    B --> D[AI Agents Engine - LangChain/OpenAI/HF]
+    B --> E[Vector DB: Pinecone/Chroma/Milvus]
+    B --> F[Static File Service]
+    B --> G[Payments - Stripe]
+    B -->|Tasks| H[Celery Worker]
+    H --> I[(Redis - Task Queue)]
+    A <-->|Proxy| J[Nginx Reverse Proxy]
+    J --> B
 
 🧰 Tech Stack
-Backend (AI + API)
+Backend
 
 Python 3.10+
 
-Django + Django REST Framework
+Django + DRF
 
 Celery + Redis
 
-Vector databases (Chroma, Pinecone, Milvus)
+Vector Databases: Chroma, Pinecone, Milvus
 
-OpenAI, HuggingFace, LangChain integrations
+LangChain, OpenAI, HuggingFace
 
-Docker & Docker Compose
+Docker & Compose
 
-Observability (logging, metrics, tracing)
+Logging + Metrics + Observability
 
 Frontend
 
-React + Vite
+React 18
+
+Vite
 
 Redux Toolkit
-
-Axios
 
 React Query
 
 Tailwind-ready structure
 
-📁 Project Structure (Simplified)
-
-Your full structure was preserved but here is a readable version:
-
+📁 Project Structure
 ai-agents-fullstack/
-├── backend/ # Django + AI Agents
-├── frontend/ # React + Vite UI
-├── nginx/ # Reverse proxy
-├── infra/ # Infra-as-code (IaC)
-├── jenkins/ # CI/CD pipeline
+├── backend/       # Django + Agents + Vector DB + Payments
+├── frontend/      # React + Vite + Redux
+├── nginx/         # Reverse Proxy
+├── infra/         # Terraform / IaC
+├── jenkins/       # CI/CD
 ├── docker-compose.yml
+├── scripts/
 └── README.md
 
 ✨ Features
 
-✔ Autonomous Financial Agents
-✔ Spend Categorization
+✔ Autonomous AI Financial Agents
+✔ Spending Categorization
 ✔ Budget Planner
-✔ AI-Powered Recommendations
-✔ Secure Auth (tokens)
-✔ Realtime Agent Runner
-✔ Vector Search for financial documents
-✔ Stripe / Payment Integration
-✔ Image generation endpoint
-✔ Monitoring + Safety + Moderation layer
+✔ Investment Insight Engine
+✔ Vector Search & Embeddings
+✔ Stripe Payment Integration
+✔ Welcome Image Generator API
+✔ Secure Authentication
+✔ Logging + Metrics + Tracing
+✔ Dockerized Deployment
 
 ⚙️ Backend Setup
+git clone https://github.com/your/repo.git
+cd ai-agents-fullstack/backend
 
-1. Clone Repo
-   git clone https://github.com/your/repo.git
-   cd ai-agents-fullstack/backend
+python -m venv venv
+source venv/bin/activate
 
-2. Create Virtual Environment
-   python -m venv venv
-   source venv/bin/activate # Linux/Mac
-   venv\Scripts\activate # Windows
+pip install -r requirements.txt
 
-3. Install Dependencies
-   pip install -r requirements.txt
+cp .env.example .env
 
-4. Set Environment Variables
+python manage.py migrate
+python manage.py runserver
 
-Copy .env.example → .env
-
-5. Run Migrations
-   python manage.py migrate
-
-6. Start Local Server
-   python manage.py runserver
-
-7. Start Celery Worker & Beat
-   celery -A project.settings.celery worker -l info
-   celery -A project.settings.celery beat -l info
+Start Celery
+celery -A project.settings.celery worker -l info
+celery -A project.settings.celery beat -l info
 
 🎨 Frontend Setup
+cd frontend
+npm install
+npm run dev
 
-1. Install Packages
-   cd ../frontend
-   npm install
 
-2. Start Dev Server
-   npm run dev
-
-3. Access Frontend
-   http://localhost:5173
+➡ http://localhost:5173
 
 🐳 Docker Setup (Full Stack)
-Start all services
 docker-compose up -d --build
+
 
 Services included:
 
-Django backend
+Django API
 
-Celery worker
+Celery Worker
 
-Celery beat
+Celery Beat
 
 Redis
 
-React frontend
+React/Vite Frontend
 
-Nginx gateway
+Nginx Reverse Proxy
 
-📘 API Documentation (Markdown)
-
-Below is a clean markdown-friendly API reference.
-
+📘 API Documentation
 🔐 Auth API
-POST /api/v1/users/auth/login/
-
-Authenticate user
-Body:
-
+Method	Endpoint	Description
+POST	/api/v1/users/auth/login/	Login user
+POST	/api/v1/users/auth/register/	Register a new user
+Login Body
 {
-"email": "user@example.com",
-"password": "password123"
-}
-
-POST /api/v1/users/auth/register/
-
-Register new user
-Body:
-
-{
-"email": "user@example.com",
-"password": "password123",
-"name": "John Doe"
+  "email": "user@example.com",
+  "password": "password123"
 }
 
 🖼️ Welcome Image API
-GET /api/v1/welcome/
-
-Returns cached welcome image metadata
-Response
-
-{
-"image_url": "/static/welcome/ai_agent_welcome.png",
-"cached": true
-}
-
+Method	Endpoint	Description
+GET	/api/v1/welcome/	Returns cached welcome image metadata
 🤖 AI Agents API
-GET /api/v1/agents/
-
-List all available AI agents
-Response
-
-[
-{
-"id": 1,
-"name": "Budget Planner",
-"description": "Helps you plan budgets."
-}
-]
-
-POST /api/v1/agents/run/
-
-Run a specific agent
-Body:
-
-{
-"agent_id": 1,
-"input": "Analyze my last 3 months spending"
-}
-
-Response
-
-{
-"task_id": "celery-task-id-123"
-}
-
+Method	Endpoint	Description
+GET	/api/v1/agents/	List all agents
+POST	/api/v1/agents/run/	Execute an AI agent
 📊 Payments API
-POST /api/v1/payments/charge/
-
-Create a payment
-Body:
-
+Method	Endpoint	Description
+POST	/api/v1/payments/charge/	Create a Stripe payment
+🔍 Vectorstore Search API
 {
-"amount": 5000,
-"currency": "USD"
-}
-
-🔍 Vectorstore API
-
-All providers follow:
-
-POST /api/v1/vector/search/
-{
-"query": "investment strategies for beginners"
+  "query": "investment strategies for beginners"
 }
 
 🔧 Environment Variables
-
 Backend .env
-
 SECRET_KEY=yourkey
 DEBUG=True
-DB_URL=...
+DB_URL=postgres://...
 REDIS_URL=redis://localhost:6379
 OPENAI_API_KEY=...
 PINECONE_API_KEY=...
 STRIPE_SECRET_KEY=...
 
 Frontend .env
-
 VITE_API_BASE_URL=http://localhost:8000/api/v1
 
 📄 License
 
-MIT License — free to use and modify.
+MIT License — Free to use, modify, and distribute.
