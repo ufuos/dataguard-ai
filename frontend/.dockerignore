@@ -11,6 +11,10 @@ node_modules
 dist
 dist-ssr
 *.local
+build
+.git
+.env
+README.md
 
 # Editor directories and files
 .vscode/*
@@ -21,4 +25,4 @@ dist-ssr
 *.ntvs*
 *.njsproj
 *.sln
-*.sw?
+

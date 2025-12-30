@@ -1,0 +1,5 @@
+services:
+  backend:
+    build: ./backend
+    command: gunicorn project.wsgi:application
+    restart: always

@@ -1,5 +1,3 @@
-# backend/wealthwise_project/settings.py
-
 import os
 from pathlib import Path
 from datetime import timedelta
@@ -7,6 +5,8 @@ from dotenv import load_dotenv
 
 # Load .env
 load_dotenv()
+
+openai_key = os.getenv("OPENAI_API_KEY")
 
 # Base directory
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -16,27 +16,35 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ============================
 
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "unsafe-default-secret-key")
-DEBUG = os.getenv("DJANGO_DEBUG", "True") == "True"
-ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+DEBUG = os.getenv("DJANGO_DEBUG", "False") == "True"
+
+# Optional: Allow all hosts for development
+ALLOWED_HOSTS = ["*"]
+
+# ============================
+# Custom User Model
+# ============================
+
+AUTH_USER_MODEL = "users.User"
 
 # ============================
 # Installed Apps
 # ============================
 
 INSTALLED_APPS = [
-    # Django defaults
+    # Third-party apps first for proper loading
+    'corsheaders',
+    'rest_framework',
+    'django_celery_beat',
+    'django_celery_results',
+
+    # Django default apps
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-
-    # Third-party
-    'rest_framework',
-    'corsheaders',
-    'django_celery_beat',
-    'django_celery_results',
 
     # Local apps
     'welcome_image',
@@ -59,22 +67,22 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'corsheaders.middleware.CorsMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
+    'corsheaders.middleware.CorsMiddleware',  # Must be high for CORS to work
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',  # CSRF after sessions
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    "core.middleware.RequestLoggingMiddleware",
-    "core.middleware.ExceptionHandlingMiddleware",
+    'core.middleware.RequestLoggingMiddleware',
+    'core.middleware.ExceptionHandlingMiddleware',
 ]
 
 # ============================
 # URL Configuration
 # ============================
 
-ROOT_URLCONF = 'project.urls'
+ROOT_URLCONF = 'wealthwise_project.urls'
 
 # ============================
 # Templates
@@ -96,21 +104,21 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'project.wsgi.application'
-ASGI_APPLICATION = 'project.asgi.application'
+WSGI_APPLICATION = 'wealthwise_project.wsgi.application'
+ASGI_APPLICATION = 'wealthwise_project.asgi.application'
 
 # ============================
 # Database (PostgreSQL)
 # ============================
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv("POSTGRES_DB", "wealthwise_db"),
-        'USER': os.getenv("POSTGRES_USER", "postgres"),
-        'PASSWORD': os.getenv("POSTGRES_PASSWORD", "postgres"),
-        'HOST': os.getenv("POSTGRES_HOST", "db"),
-        'PORT': os.getenv("POSTGRES_PORT", "5432"),
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ.get("POSTGRES_DB", "wealthwise"),
+        "USER": os.environ.get("POSTGRES_USER", "user"),
+        "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "password"),
+        "HOST": os.environ.get("POSTGRES_HOST", "localhost"),
+        "PORT": os.environ.get("POSTGRES_PORT", 5432),
     }
 }
 
@@ -138,18 +146,32 @@ USE_TZ = True
 # Static & Media Files
 # ============================
 
-STATIC_URL = '/static/'
+STATIC_URL = "/static/"
+MEDIA_URL = "/media/"
+
+# collectstatic output (Docker + Nginx shared volume)
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATICFILES_DIRS = [BASE_DIR / "project/staticfiles"]
 
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / "project/media"
+# Optional global static source directory (safe)
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
+
+MEDIA_ROOT = BASE_DIR / "media"
 
 # ============================
-# CORS (React Frontend)
+# CORS & CSRF (React Frontend)
 # ============================
 
-CORS_ALLOWED_ORIGINS = os.getenv("CORS_ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+CORS_ALLOWED_ORIGINS = os.getenv(
+    "CORS_ALLOWED_ORIGINS", "http://localhost:3000"
+).split(",")
+
+CORS_ALLOW_CREDENTIALS = True
+
+CSRF_TRUSTED_ORIGINS = os.getenv(
+    "CSRF_TRUSTED_ORIGINS", "http://localhost:3000"
+).split(",")
 
 # ============================
 # REST Framework
@@ -165,7 +187,6 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "api_v1.pagination.StandardResultsSetPagination",
     "PAGE_SIZE": 25,
-    
     "EXCEPTION_HANDLER": "api_v1.exception_handler.custom_exception_handler",
     "DEFAULT_THROTTLE_CLASSES": [
         "api_v1.throttles.SustainedRateThrottle",
@@ -193,9 +214,14 @@ CELERY_TIMEZONE = TIME_ZONE
 # Security
 # ============================
 
-CSRF_TRUSTED_ORIGINS = os.getenv("CSRF_TRUSTED_ORIGINS", "http://localhost:3000").split(",")
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_SSL_REDIRECT = not DEBUG
+SECURE_HSTS_SECONDS = 31536000 if not DEBUG else 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG
+SECURE_HSTS_PRELOAD = not DEBUG
 
 # ============================
 # Email (Optional)

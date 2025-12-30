@@ -1,23 +1,21 @@
 import os
-from dotenv import load_dotenv
-from typing import Optional
-
-load_dotenv()
-
-VECTORSTORE_TYPE = os.getenv("VECTORSTORE_TYPE", "chroma")  # chroma | pinecone | milvus
 
 def get_vectorstore_provider():
     """
-    Returns the appropriate vectorstore provider based on environment variable.
+    Central switch for vectorstore backend
     """
-    if VECTORSTORE_TYPE == "chroma":
+    backend = os.getenv("VECTORSTORE_BACKEND", "faiss").lower()
+
+    if backend in {"chroma", "faiss"}:
         from .chroma_provider import ChromaVectorStore
         return ChromaVectorStore()
-    elif VECTORSTORE_TYPE == "pinecone":
+
+    if backend == "milvus":
+        from .milvus import MilvusVectorStore
+        return MilvusVectorStore()
+
+    if backend == "pinecone":
         from .pinecone_provider import PineconeVectorStore
         return PineconeVectorStore()
-    elif VECTORSTORE_TYPE == "milvus":
-        from .milvus_provider import MilvusVectorStore
-        return MilvusVectorStore()
-    else:
-        raise ValueError(f"Unsupported VECTORSTORE_TYPE: {VECTORSTORE_TYPE}")
+
+    raise ValueError(f"Unsupported vectorstore backend: {backend}")
