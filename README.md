@@ -1,226 +1,146 @@
-WealthWise — Personal Finance Adviser AI Agent System
+# OmniMemory-AI
 
-🧠 AI-Powered Personal Finance Guidance & Autonomous Multi-Agents
-Modern • Scalable • Secure • Dockerized • Fullstack AI Platform
+[![Global Qwen Alibaba Cloud Hackathon](https://img.shields.io/badge/Hackathon-Alibaba%20Cloud%20Global%20Qwen-orange?style=for-the-badge)](https://www.alibabacloud.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
-🔥 Project - Deployment & Infra
+OmniMemory-AI is an advanced, context-aware AI agent designed to act as a seamless external brain. Powered by **Alibaba Cloud's Qwen models** and built with a robust multi-agent architecture via **LanGraph**, it captures, categorizes, and retrieves cross-application knowledge in real time. The project features a high-performance **Django** backend, a sleek **React** frontend, and streaming capabilities driven by the **Vercel AI SDK**.
 
-This repository contains a full-stack project (Django backend + Vite React frontend) with dockerized services and an Nginx reverse proxy for production-grade deployment.
+Submitted for the **Global Qwen Alibaba Cloud Hackathon**.
 
-⚡ Quickstart (Local using Docker Compose)
-# 1. Copy environment file
-cp .env.example .env
+---
 
-# 2. Make scripts executable
-chmod +x scripts/*.sh
+## 🚀 Key Features
 
-# 3. Build and start everything
-docker-compose up -d --build
+* **Long-Term Memory Consolidation:** Uses LanGraph to autonomously summarize, categorize, and store user interactions into semantic and relational databases.
+* **Dynamic Multi-Agent Workflows:** Implements a Router-Refiner-Executor pattern where specialized sub-agents handle specific cognitive tasks.
+* **Real-Time Streaming UI:** Powered by the Vercel AI SDK to deliver ultra-low latency, token-by-token rendering for complex reasoning chains.
+* **Hybrid Vector Search:** Combines keyword search with Qwen-driven text embeddings via Django-pgvector for hyper-accurate memory retrieval.
+* **Alibaba Cloud Ecosystem Native:** Optimized to run on Alibaba Cloud infrastructure utilizing Qwen LLM APIs for high-throughput inference.
 
-🎯 Table of Contents
+---
 
-About
+## 🏗️ Architecture Overview
 
-Project Badges
+OmniMemory-AI splits cognitive processing and memory indexing across a decoupled infrastructure:
 
-Architecture Diagram
+[ React Frontend (Vercel AI SDK Client) ]
+│ ▲
+│ │ SSE / REST
+▼ │
+[ Django Backend (API Gateway & Core Orchestration) ]
+│
+▼
+[ LanGraph Multi-Agent System ] ───► [ Qwen LLM via Alibaba Cloud ]
+│
+▼
+[ PostgreSQL + pgvector ]
 
-Tech Stack
+1.  **Frontend:** React UI captures user inputs and renders agent reasoning graphs and memories. It leverages Vercel AI SDK for managing chat states and streaming text hooks.
+2.  **Backend:** Django handles user authentication, session persistence, and acts as the secure wrapper around the LanGraph execution environment.
+3.  **Agent Core:** LanGraph manages stateful, multi-turn conversations and decides when to *write* to memory or *read* from past context using Qwen.
 
-Project Structure
+---
 
-Features
+## 🛠️ Tech Stack
 
-Backend Setup
+* **LLM Core:** Alibaba Cloud Qwen Series (Qwen-Max / Qwen-Plus)
+* **Agent Framework:** LanGraph (LangChain ecosystem)
+* **Frontend:** React.js, Tailwind CSS, Vercel AI SDK
+* **Backend:** Django, Django REST Framework (DRF)
+* **Database:** PostgreSQL (with `pgvector` for memory embeddings)
+* **Deployment Target:** Alibaba Cloud ECS / Container Service for Kubernetes (ACK)
 
-Frontend Setup
+---
 
-Docker Setup
+## ⚙️ Getting Started
 
-API Documentation
+### Prerequisites
 
-Environment Variables
+* Python 3.11+
+* Node.js 18+
+* PostgreSQL with `pgvector` extension installed
+* Alibaba Cloud Account & Qwen API Key
 
-License
+### Backend Setup (Django)
 
-🚀 About
+1. Clone the repository and navigate to the backend directory:
+   ```bash
+   git clone [https://github.com/your-username/omnimemory-ai.git](https://github.com/your-username/omnimemory-ai.git)
+   cd omnimemory-ai/backend
+Create and activate a virtual environment:
 
-WealthWise is an AI-driven personal finance advisor designed to help users:
-
-✔ Analyze spending
-✔ Plan budgets
-✔ Optimize savings
-✔ Execute autonomous financial agents
-✔ Use vector search for insights
-✔ Automate tasks with Celery
-✔ View analytics via the React/Vite dashboard
-
-🏷️ Project Badges
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-🏗️ Architecture Diagram
-flowchart TD
-    A[Frontend - React + Vite] -->|REST API| B[Django Backend]
-    B --> C[(PostgreSQL DB)]
-    B --> D[AI Agents Engine - LangChain/OpenAI/HF]
-    B --> E[Vector DB: Pinecone/Chroma/Milvus]
-    B --> F[Static File Service]
-    B --> G[Payments - Stripe]
-    B -->|Tasks| H[Celery Worker]
-    H --> I[(Redis - Task Queue)]
-    A <-->|Proxy| J[Nginx Reverse Proxy]
-    J --> B
-
-🧰 Tech Stack
-Backend
-
-Python 3.10+
-
-Django + DRF
-
-Celery + Redis
-
-Vector Databases: Chroma, Pinecone, Milvus
-
-LangChain, OpenAI, HuggingFace
-
-Docker & Compose
-
-Logging + Metrics + Observability
-
-Frontend
-
-React 18
-
-Vite
-
-Redux Toolkit
-
-React Query
-
-Tailwind-ready structure
-
-📁 Project Structure
-ai-agents-fullstack/
-├── backend/       # Django + Agents + Vector DB + Payments
-├── frontend/      # React + Vite + Redux
-├── nginx/         # Reverse Proxy
-├── infra/         # Terraform / IaC
-├── jenkins/       # CI/CD
-├── docker-compose.yml
-├── scripts/
-└── README.md
-
-✨ Features
-
-✔ Autonomous AI Financial Agents
-✔ Spending Categorization
-✔ Budget Planner
-✔ Investment Insight Engine
-✔ Vector Search & Embeddings
-✔ Stripe Payment Integration
-✔ Welcome Image Generator API
-✔ Secure Authentication
-✔ Logging + Metrics + Tracing
-✔ Dockerized Deployment
-
-⚙️ Backend Setup
-git clone https://github.com/your/repo.git
-cd ai-agents-fullstack/backend
-
+Bash
 python -m venv venv
-source venv/bin/activate
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+Install dependencies:
 
-pip install -r requirements.txt
+Bash
+pip install -r prerequisites.txt
+Configure your .env file:
 
-cp .env.example .env
+Code snippet
+DEBUG=True
+SECRET_KEY=your_django_secret_key
+DATABASE_URL=postgres://user:password@localhost:5432/omnimemory
+DASHSCOPE_API_KEY=your_alibaba_qwen_api_key
+Run migrations and start the server:
 
+Bash
 python manage.py migrate
 python manage.py runserver
+Frontend Setup (React)
+Navigate to the frontend directory:
 
-Start Celery
-celery -A project.settings.celery worker -l info
-celery -A project.settings.celery beat -l info
+Bash
+cd ../frontend
+Install packages:
 
-🎨 Frontend Setup
-cd frontend
+Bash
 npm install
+Configure your .env.local file:
+
+Code snippet
+NEXT_PUBLIC_API_URL=http://localhost:8000/api
+Launch the development server:
+
+Bash
 npm run dev
+🧠 LanGraph & Qwen Integration
+OmniMemory-AI uses LanGraph to structure the agent's memory loop. When a query is received:
 
+Recall Phase: The agent queries pgvector using Qwen embeddings to fetch relevant historical context.
 
-➡ http://localhost:5173
+Evaluation Phase: Qwen assesses if the current input contains new knowledge worth committing to long-term memory.
 
-🐳 Docker Setup (Full Stack)
-docker-compose up -d --build
+Execution Phase: The Vercel AI SDK streams the generated response back to the client while background threads update the memory graph.
 
+Python
+# Example snippet of the LanGraph State Definition
+class AgentState(TypedDict):
+    messages: Annotated[Sequence[BaseMessage], operator.add]
+    memory_context: str
+    needs_update: bool
+🌍 Alibaba Cloud Hackathon Alignment
+This project is built explicitly to showcase the capabilities of the Qwen model family on Alibaba Cloud:
 
-Services included:
+Context Efficiency: Leverages Qwen’s expansive token context window to parse long-form multi-turn dialogues for memory extraction.
 
-Django API
-
-Celery Worker
-
-Celery Beat
-
-Redis
-
-React/Vite Frontend
-
-Nginx Reverse Proxy
-
-📘 API Documentation
-🔐 Auth API
-Method	Endpoint	Description
-POST	/api/v1/users/auth/login/	Login user
-POST	/api/v1/users/auth/register/	Register a new user
-Login Body
-{
-  "email": "user@example.com",
-  "password": "password123"
-}
-
-🖼️ Welcome Image API
-Method	Endpoint	Description
-GET	/api/v1/welcome/	Returns cached welcome image metadata
-🤖 AI Agents API
-Method	Endpoint	Description
-GET	/api/v1/agents/	List all agents
-POST	/api/v1/agents/run/	Execute an AI agent
-📊 Payments API
-Method	Endpoint	Description
-POST	/api/v1/payments/charge/	Create a Stripe payment
-🔍 Vectorstore Search API
-{
-  "query": "investment strategies for beginners"
-}
-
-🔧 Environment Variables
-Backend .env
-SECRET_KEY=yourkey
-DEBUG=True
-DB_URL=postgres://...
-REDIS_URL=redis://localhost:6379
-OPENAI_API_KEY=...
-PINECONE_API_KEY=...
-STRIPE_SECRET_KEY=...
-
-Frontend .env
-VITE_API_BASE_URL=http://localhost:8000/api/v1
+Cost-Performance Optimization: Routes simpler memory classification tasks to Qwen-Plus while reserving complex logical synthesis for Qwen-Max.
 
 📄 License
+This project is licensed under the MIT License - see the LICENSE file for details.
 
-MIT License — Free to use, modify, and distribute.
+👥 Acknowledgments
+Alibaba Cloud & the Qwen team for providing next-generation LLM infrastructure.
+
+The LangChain community for the powerful LanGraph primitives.
+
+Vercel for pushing the boundaries of AI UX with the AI SDK.
+
+
+***
+
+### 💡 Tips for Customization before you commit:
+1. **Prerequisites File:** Update `prerequisites.txt` to `requirements.txt` if that's what you named your Python dependencies file.
+2. **Next.js vs Plain React:** The config snippet uses `NEXT_PUBLIC_API_URL`. If you are using standard Vite/React instead of Next.js, change that environment variable to `VITE_API_URL`.
+3. **Add Screenshots:** Once your UI is polished, drop a couple of GIFs or screenshots under the **Key Features** or **Architecture Overview** section to instantly grab the judges' attention!
