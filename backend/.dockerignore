@@ -1,54 +1,17 @@
-# =============================
-# WealthWise Docker Ignore List
-# =============================
-
-# Python cache
-__pycache__/
-*.pyc
-*.pyo
-
-# Virtual envs
-.env
-.venv
+# Ignore the virtual environment
 env/
 venv/
+.venv/
 
-# Local environment files
-.env
-*.env
+# Ignore python cache files
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
 
-# Git & VCS
+# Ignore IDEs and OS metadata
 .git/
-.gitignore
-
-# IDE files
 .vscode/
 .idea/
-*.iml
-
-# OS files
 .DS_Store
 Thumbs.db
-
-# Django static/media (rebuilt in Docker)
-staticfiles/
-media/
-
-# Test cache
-.coverage
-htmlcov/
-pytest_cache/
-
-# Docker-compose local overrides
-docker-compose.override.yml
-
-# Build directories
-dist/
-build/
-
-# Logs
-*.log
-
-# Compiled assets
-*.egg-info/
-.eggs/

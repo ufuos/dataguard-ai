@@ -1,93 +1,137 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Bot, TrendingUp, Shield, Sparkles } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { SectionTitle } from '@/components/ui/section-title';
-import { Footer } from '@/components/layout/Footer';
-import { ROUTES } from '@/utils/constants';
-import aiAgentImage from '@/assets/welcome/ai_agent_welcome.png';
+import { motion } from "framer-motion";
+import { ArrowRight, Brain, Sparkles, Layers, ShieldCheck, Zap, Network, Clock4, Check } from "lucide-react";
+import { MarketingShell } from "@/components/layout/MarketingShell";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
-const features = [
-  { icon: Bot, title: 'AI-Powered Insights', description: 'Get personalized financial advice from intelligent agents' },
-  { icon: TrendingUp, title: 'Smart Investments', description: 'Optimize your portfolio with data-driven recommendations' },
-  { icon: Shield, title: 'Secure & Private', description: 'Your financial data is encrypted and protected' },
-  { icon: Sparkles, title: 'Real-time Analysis', description: 'Instant analysis of your spending and savings patterns' },
-];
-
-const Index = () => {
+export default function Index() {
   return (
-    <div className="min-h-screen bg-background">
+    <MarketingShell>
       {/* Hero Section */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-gold-light/5" />
-        <div className="container mx-auto px-6 py-20 lg:py-32">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-8 animate-fade-in">
-              <SectionTitle
-                badge="AI Finance Advisor"
-                title="Take Control of Your Financial Future"
-                highlight="Financial"
-                subtitle="WealthWise uses advanced AI agents to analyze your finances, provide personalized insights, and help you make smarter money decisions."
-                size="hero"
-              />
-              <div className="flex flex-wrap gap-4">
-                <Link to={ROUTES.REGISTER}>
-                  <Button variant="gold" size="lg" rightIcon={<ArrowRight className="w-5 h-5" />}>Get Started Free</Button>
-                </Link>
-                <Link to={ROUTES.LOGIN}>
-                  <Button variant="outline" size="lg">Sign In</Button>
-                </Link>
-              </div>
-              <div className="flex items-center gap-6 pt-4">
-                <div className="flex -space-x-2">
-                  {[1,2,3,4].map(i => <div key={i} className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/60 to-gold-light/60 border-2 border-background" />)}
-                </div>
-                <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground">10,000+</span> users trust WealthWise</p>
-              </div>
+      <section className="relative mx-auto max-w-6xl px-6 pt-24 pb-16 text-center">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+          <Badge 
+            variant="outline" 
+            className="mx-auto inline-flex items-center gap-2 rounded-full border-slate-200/60 dark:border-slate-800/60 bg-white/40 dark:bg-slate-950/40 backdrop-blur-md px-3 py-1 text-xs"
+          >
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-indigo-500 dark:bg-indigo-400 shadow-[0_0_12px_rgba(99,102,241,0.5)]" />
+            Built for the Qwen Cloud MemoryAgent Hackathon
+          </Badge>
+          <h1 className="mt-6 font-sans text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl md:text-7xl">
+            The autonomous memory<br />
+            <span className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
+              layer for every AI agent.
+            </span>
+          </h1>
+          <p className="mx-auto mt-6 max-w-2xl text-balance text-base text-muted-foreground sm:text-lg">
+            OmniMemory gives your agents perfect long-term recall — episodic, semantic, and procedural — with importance scoring, decay, and instant vector retrieval.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <a href="/register">
+              <Button variant="hero" size="xl" className="rounded-full">
+                Start free <ArrowRight className="h-4 w-4 ml-1" />
+              </Button>
+            </a>
+            <a href="/dashboard">
+              <Button variant="glass" size="xl" className="rounded-full">
+                Live demo
+              </Button>
+            </a>
+          </div>
+          <p className="mt-4 text-xs text-muted-foreground">No credit card · 10k free vectors · Cancel anytime</p>
+        </motion.div>
+
+        {/* Mock Dashboard Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }} 
+          animate={{ opacity: 1, y: 0 }} 
+          transition={{ duration: 0.8, delay: 0.2 }}
+          className="relative mx-auto mt-16 max-w-5xl"
+        >
+          {/* Brand Gradient Background Blur */}
+          <div className="absolute -inset-6 -z-10 rounded-3xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 opacity-20 blur-3xl" />
+          
+          <div className="overflow-hidden rounded-3xl border border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl shadow-2xl dark:shadow-slate-950/50">
+            <div className="flex items-center gap-1.5 border-b border-slate-200/40 dark:border-slate-800/40 px-4 py-3">
+              <div className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
+              <div className="h-2.5 w-2.5 rounded-full bg-yellow-400/70" />
+              <div className="h-2.5 w-2.5 rounded-full bg-green-400/70" />
+              <span className="ml-3 text-xs text-muted-foreground">app.omnimemory.ai/dashboard</span>
             </div>
-            <div className="relative animate-fade-in-up" style={{ animationDelay: '200ms' }}>
-              <div className="absolute -inset-4 bg-gradient-to-r from-primary/20 to-gold-light/20 blur-3xl rounded-full" />
-              <img src={aiAgentImage} alt="AI Financial Advisor" className="relative rounded-2xl shadow-2xl border border-border/50" />
+            <div className="grid gap-4 p-6 sm:grid-cols-3">
+              {[
+                { label: "Memory Score", value: "94", icon: Brain, sub: "+6 this week" },
+                { label: "Active Memories", value: "1,284", icon: Layers, sub: "32 pinned" },
+                { label: "Recall Latency", value: "42ms", icon: Zap, sub: "p95 globally" },
+              ].map((s) => (
+                <div key={s.label} className="rounded-2xl border border-slate-200/40 dark:border-slate-800/40 bg-white/40 dark:bg-slate-950/40 backdrop-blur-md p-5 text-left">
+                  <div className="flex items-center justify-between text-muted-foreground">
+                    <span className="text-xs uppercase tracking-wider">{s.label}</span>
+                    <s.icon className="h-4 w-4" />
+                  </div>
+                  <div className="mt-2 font-sans text-3xl font-semibold">{s.value}</div>
+                  <div className="mt-1 text-xs text-indigo-500 dark:text-indigo-400">{s.sub}</div>
+                </div>
+              ))}
             </div>
           </div>
+        </motion.div>
+      </section>
+
+      {/* Capabilities Section */}
+      <section className="mx-auto max-w-6xl px-6 py-20">
+        <div className="mb-12 text-center">
+          <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Capabilities</p>
+          <h2 className="mt-3 font-sans text-3xl font-semibold sm:text-4xl">Memory, engineered like infrastructure.</h2>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            { icon: Brain, t: "Three memory systems", d: "Episodic, semantic, and procedural — modeled the way humans actually remember." },
+            { icon: Network, t: "Vector + graph hybrid", d: "Embeddings for similarity, graph edges for causality and entity relationships." },
+            { icon: Clock4, t: "Importance & decay", d: "Memories age gracefully. Critical knowledge stays; noise fades out automatically." },
+            { icon: ShieldCheck, t: "Enterprise-grade", d: "SOC 2 ready, end-to-end encryption, regional data residency, audit logs." },
+            { icon: Sparkles, t: "Autonomous insights", d: "The agent surfaces patterns, contradictions, and recommendations on its own." },
+            { icon: Zap, t: "Instant recall", d: "Sub-50ms p95 retrieval at billion-vector scale through tiered caching." },
+          ].map((f) => (
+            <motion.div key={f.t}
+              initial={{ opacity: 0, y: 12 }} 
+              whileInView={{ opacity: 1, y: 0 }} 
+              viewport={{ once: true }}
+              className="group rounded-2xl border border-slate-200/40 dark:border-slate-800/40 bg-white/40 dark:bg-slate-950/40 backdrop-blur-md p-6 transition-all duration-300 hover:shadow-[0_0_24px_rgba(99,102,241,0.15)] dark:hover:shadow-[0_0_24px_rgba(99,102,241,0.1)]"
+            >
+              <div className="mb-4 grid h-10 w-10 place-items-center rounded-xl bg-primary/15 text-primary">
+                <f.icon className="h-5 w-5" />
+              </div>
+              <h3 className="font-sans text-lg font-semibold">{f.t}</h3>
+              <p className="mt-2 text-sm text-muted-foreground">{f.d}</p>
+            </motion.div>
+          ))}
         </div>
       </section>
 
-      {/* Features */}
-      <section className="py-20 bg-card/30">
-        <div className="container mx-auto px-6">
-          <SectionTitle title="Powerful Features" subtitle="Everything you need to manage your finances intelligently" align="center" className="mb-12" decorated />
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {features.map((feature, i) => (
-              <Card key={i} variant="glass" hover="lift" className="animate-fade-in" style={{ animationDelay: `${i * 100}ms` }}>
-                <CardContent className="pt-6">
-                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
-                    <feature.icon className="w-6 h-6 text-primary" />
-                  </div>
-                  <h3 className="font-semibold font-serif mb-2">{feature.title}</h3>
-                  <p className="text-sm text-muted-foreground">{feature.description}</p>
-                </CardContent>
-              </Card>
+      {/* CTA Section */}
+      <section className="mx-auto max-w-5xl px-6 py-20 text-center">
+        <div className="rounded-3xl border border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl p-12 shadow-2xl dark:shadow-slate-950/50">
+          <h2 className="font-sans text-3xl font-semibold sm:text-4xl">Give your agents a memory worth keeping.</h2>
+          <p className="mx-auto mt-3 max-w-xl text-muted-foreground">Drop OmniMemory into any LLM stack with a single SDK call.</p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <a href="/register">
+              <Button variant="hero" size="xl" className="rounded-full">Get started free</Button>
+            </a>
+            <a href="/pricing">
+              <Button variant="glass" size="xl" className="rounded-full">View pricing</Button>
+            </a>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
+            {["SOC 2 Type II", "GDPR ready", "99.99% SLA", "Open SDKs"].map((x) => (
+              <span key={x} className="inline-flex items-center gap-1.5">
+                <Check className="h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400" />
+                {x}
+              </span>
             ))}
           </div>
         </div>
       </section>
-
-      {/* CTA */}
-      <section className="py-20">
-        <div className="container mx-auto px-6 text-center">
-          <Card variant="gradient" className="p-12">
-            <h2 className="text-3xl md:text-4xl font-serif font-semibold mb-4">Ready to Transform Your Finances?</h2>
-            <p className="text-muted-foreground mb-8 max-w-xl mx-auto">Join thousands of users who are already making smarter financial decisions with WealthWise.</p>
-            <Link to={ROUTES.REGISTER}><Button variant="gold" size="xl">Start Your Free Trial</Button></Link>
-          </Card>
-        </div>
-      </section>
-
-      <Footer />
-    </div>
+    </MarketingShell>
   );
-};
-
-export default Index;
+}

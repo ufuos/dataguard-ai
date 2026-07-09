@@ -1,70 +1,82 @@
-# ========================================
-# Django & Python
-# ========================================
+# ==============================================================================
+# Django / Python Core
+# ==============================================================================
+*.pyc
+*.pyo
+*.pyd
 __pycache__/
-*.py[cod]
-*.so
-*.egg
-*.egg-info/
-dist/
-build/
-.eggs/
+*.cfg
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
 
-# SQLite fallback (just in case)
-db.sqlite3
-db.sqlite3-journal
-
-# Virtual environments
-.env/
+# ==============================================================================
+# Environments & Dependencies
+# ==============================================================================
 .venv/
 venv/
 ENV/
 env/
-
-# Django stuff
-/staticfiles/
-/media/
-/logs/
-*.log
+/env
+/venv
+*.mo
 *.pot
 
-# Migrations cache
-*/migrations/__pycache__/
-*/migrations/*.pyc
-# Keep migrations but ignore compiled artifacts
-# Uncomment the next line only if you want to ignore auto-generated migrations
-# */migrations/
+# ==============================================================================
+# Databases & Local Storage
+# ==============================================================================
+*.sqlite3
+*.sqlite3-journal
+/db.sqlite3
 
-# Environment variables
+# Django media and static deployment directories
+/media/
+/staticfiles/
+
+# ==============================================================================
+# Security & Credentials (CRITICAL)
+# ==============================================================================
 .env
-*.env
+.env.[a-zA-Z]*
+!.env.example
+secrets.json
+*.pem
+*.key
 
-# IDE junk
-.vscode/
-.idea/
-*.iml
+# ==============================================================================
+# AI / Machine Learning Specifics (Omnimemory-AI)
+# ==============================================================================
+# Exclude heavy local LLM weights, embeddings, or vector DB storage
+*.bin
+*.onnx
+*.pt
+*.pth
+*.pkl
+/models/
+/vector_store/
+/chroma_db/
+/faiss_index/
 
-# OS files
+# ==============================================================================
+# OS & IDE Specifics
+# ==============================================================================
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
 
-# ========================================
-# PostgreSQL
-# ========================================
-pgdata/
-*.dump
+# JetBrains (PyCharm)
+.idea/
 
-# ========================================
-# Docker
-# ========================================
-/docker-data/
-/docker-compose.override.yml
+# VS Code
+.vscode/
+*.code-workspace
 
-# ========================================
-# Poetry
-# ========================================
-.poetry/
-poetry.lock
-
-# If using pip-tools
-*.txt.backup
+# Backup files
+*.bak
+*.swp
+*~

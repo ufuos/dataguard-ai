@@ -1,299 +1,146 @@
-WealthWise — Personal Finance Adviser AI Agent System
-🧠 AI-Powered Personal Finance Guidance & Autonomous Financial Agents
+# OmniMemory-AI
 
-Modern • Scalable • Secure • Multi-Agent • Fullstack AI System
+[![Global Qwen Alibaba Cloud Hackathon](https://img.shields.io/badge/Hackathon-Alibaba%20Cloud%20Global%20Qwen-orange?style=for-the-badge)](https://www.alibabacloud.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
-🎯 Table of Contents
+OmniMemory-AI is an advanced, context-aware AI agent designed to act as a seamless external brain. Powered by **Alibaba Cloud's Qwen models** and built with a robust multi-agent architecture via **LanGraph**, it captures, categorizes, and retrieves cross-application knowledge in real time. The project features a high-performance **Django** backend, a sleek **React** frontend, and streaming capabilities driven by the **Vercel AI SDK**.
 
-About
+Submitted for the **Global Qwen Alibaba Cloud Hackathon**.
 
-Project Badges
+---
 
-Architecture Diagram
+## 🚀 Key Features
 
-Tech Stack
+* **Long-Term Memory Consolidation:** Uses LanGraph to autonomously summarize, categorize, and store user interactions into semantic and relational databases.
+* **Dynamic Multi-Agent Workflows:** Implements a Router-Refiner-Executor pattern where specialized sub-agents handle specific cognitive tasks.
+* **Real-Time Streaming UI:** Powered by the Vercel AI SDK to deliver ultra-low latency, token-by-token rendering for complex reasoning chains.
+* **Hybrid Vector Search:** Combines keyword search with Qwen-driven text embeddings via Django-pgvector for hyper-accurate memory retrieval.
+* **Alibaba Cloud Ecosystem Native:** Optimized to run on Alibaba Cloud infrastructure utilizing Qwen LLM APIs for high-throughput inference.
 
-Project Structure
+---
 
-Features
+## 🏗️ Architecture Overview
 
-Backend Setup
+OmniMemory-AI splits cognitive processing and memory indexing across a decoupled infrastructure:
 
-Frontend Setup
-
-Docker Setup
-
-API Documentation
-
-Environment Variables
-
-License
-
-🚀 About
-
-WealthWise is an advanced AI-driven personal finance advisor platform that helps users analyze spending, plan budgets, optimize savings, and run autonomous agents for financial tasks.
-
-It includes:
-
-✔ AI Agents (budgeting, investment insights, spending analysis)
-✔ Vector Databases (Chroma, Pinecone, Milvus)
-✔ Task automation using Celery
-✔ User authentication
-✔ Observability & Safety pipelines
-✔ Secure payment integrations
-✔ Full React + Vite frontend
-
-🏷️ Project Badges
-[![Python](https://img.shields.io/badge/Python-3.10+-blue)]()
-[![Django](https://img.shields.io/badge/Django-4.x-green)]()
-[![FastAPI-Style DRF](https://img.shields.io/badge/API-REST%20Framework-orange)]()
-[![Docker](https://img.shields.io/badge/Docker-Ready-blue)]()
-[![Celery](https://img.shields.io/badge/Celery-Workers-red)]()
-[![AI-Agents](https://img.shields.io/badge/AI-Agents-purple)]()
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow)]()
-
-🏗️ Architecture Diagram
-┌──────────────────────────────┐
-│ Frontend (Vite) │
-│ React • Redux • Hooks │
-└─────────────┬────────────────┘
-│ REST API Calls
+[ React Frontend (Vercel AI SDK Client) ]
+│ ▲
+│ │ SSE / REST
+▼ │
+[ Django Backend (API Gateway & Core Orchestration) ]
+│
 ▼
-┌──────────────────────────────────────────────────────────────┐
-│ Django Backend │
-│ ┌───────────────────────────┬──────────────────────────────┐ │
-│ │ Authentication & Users │ AI Agents Engine │ │
-│ │ (JWT, Permissions) │ (OpenAI, HF, LangChain) │ │
-│ └───────────────────────────┴──────────────────────────────┘ │
-│ ┌───────────────────────────┬──────────────────────────────┐ │
-│ │ Payments │ Welcome Image Generator │ │
-│ │ (Stripe/Gateway) │ (Cache + Static assets) │ │
-│ └───────────────────────────┴──────────────────────────────┘ │
-│ ┌───────────────────────────┬──────────────────────────────┐ │
-│ │ Vector Stores │ Observability │ │
-│ │ (Chroma • Pinecone • Milvus) │ (Logs • Metrics • Tracing) │ │
-│ └───────────────────────────┴──────────────────────────────┘ │
-└──────────────────────────────────────────────────────────────┘
-│ Celery Tasks / Async Jobs
+[ LanGraph Multi-Agent System ] ───► [ Qwen LLM via Alibaba Cloud ]
+│
 ▼
-Redis / Worker Cluster
+[ PostgreSQL + pgvector ]
 
-🧰 Tech Stack
-Backend (AI + API)
+1.  **Frontend:** React UI captures user inputs and renders agent reasoning graphs and memories. It leverages Vercel AI SDK for managing chat states and streaming text hooks.
+2.  **Backend:** Django handles user authentication, session persistence, and acts as the secure wrapper around the LanGraph execution environment.
+3.  **Agent Core:** LanGraph manages stateful, multi-turn conversations and decides when to *write* to memory or *read* from past context using Qwen.
 
-Python 3.10+
+---
 
-Django + Django REST Framework
+## 🛠️ Tech Stack
 
-Celery + Redis
+* **LLM Core:** Alibaba Cloud Qwen Series (Qwen-Max / Qwen-Plus)
+* **Agent Framework:** LanGraph (LangChain ecosystem)
+* **Frontend:** React.js, Tailwind CSS, Vercel AI SDK
+* **Backend:** Django, Django REST Framework (DRF)
+* **Database:** PostgreSQL (with `pgvector` for memory embeddings)
+* **Deployment Target:** Alibaba Cloud ECS / Container Service for Kubernetes (ACK)
 
-Vector databases (Chroma, Pinecone, Milvus)
+---
 
-OpenAI, HuggingFace, LangChain integrations
+## ⚙️ Getting Started
 
-Docker & Docker Compose
+### Prerequisites
 
-Observability (logging, metrics, tracing)
+* Python 3.11+
+* Node.js 18+
+* PostgreSQL with `pgvector` extension installed
+* Alibaba Cloud Account & Qwen API Key
 
-Frontend
+### Backend Setup (Django)
 
-React + Vite
+1. Clone the repository and navigate to the backend directory:
+   ```bash
+   git clone [https://github.com/your-username/omnimemory-ai.git](https://github.com/your-username/omnimemory-ai.git)
+   cd omnimemory-ai/backend
+Create and activate a virtual environment:
 
-Redux Toolkit
+Bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+Install dependencies:
 
-Axios
+Bash
+pip install -r prerequisites.txt
+Configure your .env file:
 
-React Query
-
-Tailwind-ready structure
-
-📁 Project Structure (Simplified)
-
-Your full structure was preserved but here is a readable version:
-
-ai-agents-fullstack/
-├── backend/ # Django + AI Agents
-├── frontend/ # React + Vite UI
-├── nginx/ # Reverse proxy
-├── infra/ # Infra-as-code (IaC)
-├── jenkins/ # CI/CD pipeline
-├── docker-compose.yml
-└── README.md
-
-✨ Features
-
-✔ Autonomous Financial Agents
-✔ Spend Categorization
-✔ Budget Planner
-✔ AI-Powered Recommendations
-✔ Secure Auth (tokens)
-✔ Realtime Agent Runner
-✔ Vector Search for financial documents
-✔ Stripe / Payment Integration
-✔ Image generation endpoint
-✔ Monitoring + Safety + Moderation layer
-
-⚙️ Backend Setup
-
-1. Clone Repo
-   git clone https://github.com/your/repo.git
-   cd ai-agents-fullstack/backend
-
-2. Create Virtual Environment
-   python -m venv venv
-   source venv/bin/activate # Linux/Mac
-   venv\Scripts\activate # Windows
-
-3. Install Dependencies
-   pip install -r requirements.txt
-
-4. Set Environment Variables
-
-Copy .env.example → .env
-
-5. Run Migrations
-   python manage.py migrate
-
-6. Start Local Server
-   python manage.py runserver
-
-7. Start Celery Worker & Beat
-   celery -A project.settings.celery worker -l info
-   celery -A project.settings.celery beat -l info
-
-🎨 Frontend Setup
-
-1. Install Packages
-   cd ../frontend
-   npm install
-
-2. Start Dev Server
-   npm run dev
-
-3. Access Frontend
-   http://localhost:5173
-
-🐳 Docker Setup (Full Stack)
-Start all services
-docker-compose up -d --build
-
-Services included:
-
-Django backend
-
-Celery worker
-
-Celery beat
-
-Redis
-
-React frontend
-
-Nginx gateway
-
-📘 API Documentation (Markdown)
-
-Below is a clean markdown-friendly API reference.
-
-🔐 Auth API
-POST /api/v1/users/auth/login/
-
-Authenticate user
-Body:
-
-{
-"email": "user@example.com",
-"password": "password123"
-}
-
-POST /api/v1/users/auth/register/
-
-Register new user
-Body:
-
-{
-"email": "user@example.com",
-"password": "password123",
-"name": "John Doe"
-}
-
-🖼️ Welcome Image API
-GET /api/v1/welcome/
-
-Returns cached welcome image metadata
-Response
-
-{
-"image_url": "/static/welcome/ai_agent_welcome.png",
-"cached": true
-}
-
-🤖 AI Agents API
-GET /api/v1/agents/
-
-List all available AI agents
-Response
-
-[
-{
-"id": 1,
-"name": "Budget Planner",
-"description": "Helps you plan budgets."
-}
-]
-
-POST /api/v1/agents/run/
-
-Run a specific agent
-Body:
-
-{
-"agent_id": 1,
-"input": "Analyze my last 3 months spending"
-}
-
-Response
-
-{
-"task_id": "celery-task-id-123"
-}
-
-📊 Payments API
-POST /api/v1/payments/charge/
-
-Create a payment
-Body:
-
-{
-"amount": 5000,
-"currency": "USD"
-}
-
-🔍 Vectorstore API
-
-All providers follow:
-
-POST /api/v1/vector/search/
-{
-"query": "investment strategies for beginners"
-}
-
-🔧 Environment Variables
-
-Backend .env
-
-SECRET_KEY=yourkey
+Code snippet
 DEBUG=True
-DB_URL=...
-REDIS_URL=redis://localhost:6379
-OPENAI_API_KEY=...
-PINECONE_API_KEY=...
-STRIPE_SECRET_KEY=...
+SECRET_KEY=your_django_secret_key
+DATABASE_URL=postgres://user:password@localhost:5432/omnimemory
+DASHSCOPE_API_KEY=your_alibaba_qwen_api_key
+Run migrations and start the server:
 
-Frontend .env
+Bash
+python manage.py migrate
+python manage.py runserver
+Frontend Setup (React)
+Navigate to the frontend directory:
 
-VITE_API_BASE_URL=http://localhost:8000/api/v1
+Bash
+cd ../frontend
+Install packages:
+
+Bash
+npm install
+Configure your .env.local file:
+
+Code snippet
+NEXT_PUBLIC_API_URL=http://localhost:8000/api
+Launch the development server:
+
+Bash
+npm run dev
+🧠 LanGraph & Qwen Integration
+OmniMemory-AI uses LanGraph to structure the agent's memory loop. When a query is received:
+
+Recall Phase: The agent queries pgvector using Qwen embeddings to fetch relevant historical context.
+
+Evaluation Phase: Qwen assesses if the current input contains new knowledge worth committing to long-term memory.
+
+Execution Phase: The Vercel AI SDK streams the generated response back to the client while background threads update the memory graph.
+
+Python
+# Example snippet of the LanGraph State Definition
+class AgentState(TypedDict):
+    messages: Annotated[Sequence[BaseMessage], operator.add]
+    memory_context: str
+    needs_update: bool
+🌍 Alibaba Cloud Hackathon Alignment
+This project is built explicitly to showcase the capabilities of the Qwen model family on Alibaba Cloud:
+
+Context Efficiency: Leverages Qwen’s expansive token context window to parse long-form multi-turn dialogues for memory extraction.
+
+Cost-Performance Optimization: Routes simpler memory classification tasks to Qwen-Plus while reserving complex logical synthesis for Qwen-Max.
 
 📄 License
+This project is licensed under the MIT License - see the LICENSE file for details.
 
-MIT License — free to use and modify.
+👥 Acknowledgments
+Alibaba Cloud & the Qwen team for providing next-generation LLM infrastructure.
+
+The LangChain community for the powerful LanGraph primitives.
+
+Vercel for pushing the boundaries of AI UX with the AI SDK.
+
+
+***
+
+### 💡 Tips for Customization before you commit:
+1. **Prerequisites File:** Update `prerequisites.txt` to `requirements.txt` if that's what you named your Python dependencies file.
+2. **Next.js vs Plain React:** The config snippet uses `NEXT_PUBLIC_API_URL`. If you are using standard Vite/React instead of Next.js, change that environment variable to `VITE_API_URL`.
+3. **Add Screenshots:** Once your UI is polished, drop a couple of GIFs or screenshots under the **Key Features** or **Architecture Overview** section to instantly grab the judges' attention!

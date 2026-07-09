@@ -1,43 +1,95 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { User, Mail, Lock } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { useAuth } from '@/hooks/useAuth';
-import { ROUTES } from '@/utils/constants';
-import logoSvg from '@/assets/logo.svg';
+import { useState } from "react";
+import { AuthCard } from "@/components/auth/AuthCard";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
-const Register = () => {
-  const { register, isRegisterPending } = useAuth();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+export default function Register() {
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    register({ name, email, password });
+    setLoading(true);
+
+    setTimeout(() => {
+      toast.success("Workspace ready");
+      // Standard browser navigation replacing TanStack's navigate()
+      window.location.href = "/dashboard";
+    }, 700);
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-6">
-      <Card variant="glass" className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <img src={logoSvg} alt="WealthWise" className="h-10 mx-auto mb-4" />
-          <CardTitle>Create Account</CardTitle>
-          <CardDescription>Start your financial journey</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="relative"><User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" /><input type="text" placeholder="Full Name" value={name} onChange={e => setName(e.target.value)} required className="w-full h-12 pl-10 pr-4 rounded-lg bg-secondary border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary" /></div>
-            <div className="relative"><Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" /><input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} required className="w-full h-12 pl-10 pr-4 rounded-lg bg-secondary border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary" /></div>
-            <div className="relative"><Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" /><input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required className="w-full h-12 pl-10 pr-4 rounded-lg bg-secondary border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary" /></div>
-            <Button type="submit" variant="gold" size="lg" className="w-full" isLoading={isRegisterPending}>Create Account</Button>
-          </form>
-          <p className="text-center text-sm text-muted-foreground mt-6">Already have an account? <Link to={ROUTES.LOGIN} className="text-primary hover:underline">Sign in</Link></p>
-        </CardContent>
-      </Card>
-    </div>
-  );
-};
+    <AuthCard
+      title="Create your workspace"
+      subtitle="Spin up an OmniMemory workspace in seconds."
+      footer={
+        <>
+          Already have an account?{" "}
+          <a 
+            href="/login" 
+            className="text-foreground font-medium underline-offset-4 hover:underline transition-colors"
+          >
+            Sign in
+          </a>
+        </>
+      }
+    >
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        <div className="space-y-1.5">
+          <Label htmlFor="name" className="text-sm font-medium text-foreground">
+            Full name
+          </Label>
+          <Input 
+            id="name" 
+            required 
+            placeholder="Ada Lovelace" 
+            className="h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" 
+          />
+        </div>
 
-export default Register;
+        <div className="space-y-1.5">
+          <Label htmlFor="email" className="text-sm font-medium text-foreground">
+            Work email
+          </Label>
+          <Input 
+            id="email" 
+            type="email" 
+            required 
+            placeholder="ada@company.com" 
+            className="h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" 
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="password" className="text-sm font-medium text-foreground">
+            Password
+          </Label>
+          <Input 
+            id="password" 
+            type="password" 
+            required 
+            placeholder="At least 12 characters" 
+            className="h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" 
+          />
+        </div>
+
+        <Button 
+          type="submit" 
+          variant="hero" 
+          className="h-11 w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed" 
+          disabled={loading}
+        >
+          {loading ? "Creating…" : "Create workspace"}
+        </Button>
+
+        <p className="text-center text-xs text-muted-foreground leading-relaxed">
+          By signing up you agree to our{" "}
+          <a href="/terms" className="underline underline-offset-2 hover:text-foreground">Terms</a>
+          {" "}and{" "}
+          <a href="/privacy" className="underline underline-offset-2 hover:text-foreground">Privacy Policy</a>.
+        </p>
+      </form>
+    </AuthCard>
+  );
+}
