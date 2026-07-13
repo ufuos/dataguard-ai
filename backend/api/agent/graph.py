@@ -1,12 +1,13 @@
 import json
 from langgraph.graph import StateGraph, END
-from langchain_dashscope import DashScope
+from langchain_dashscope import ChatDashScope  # Fixed import
 from langchain_core.messages import HumanMessage, AIMessage
 from api.agent.state import AgentMemoryState
 from api.agent.prompts import MEMORY_CONSOLIDATION_PROMPT, CORE_RESPONSE_PROMPT
 from api.models import UserProfileMemory
 
-llm = DashScope(model_name="qwen-max")
+# Initialized using the correct Chat class
+llm = ChatDashScope(model_name="qwen-max")
 
 def retrieve_and_filter_context_node(state: AgentMemoryState) -> dict:
     """Step 1: Efficient retrieval & loading of cross-session profiles."""
@@ -33,7 +34,7 @@ def call_qwen_inference_node(state: AgentMemoryState) -> dict:
     response = llm.invoke(execution_messages)
     
     return {
-        "messages": [AIMessage(content=response)],
+        "messages": [AIMessage(content=response.content if hasattr(response, 'content') else response)],
         "response": response
     }
 
@@ -50,7 +51,8 @@ def evict_and_consolidate_memory_node(state: AgentMemoryState) -> dict:
         new_messages=history
     )
     
-    raw_output = llm.invoke(consolidation_query)
+    response = llm.invoke(consolidation_query)
+    raw_output = response.content if hasattr(response, 'content') else response
     
     try:
         cleaned_json = raw_output.strip().replace("```json", "").replace("```", "").strip()
@@ -70,7 +72,7 @@ def evict_and_consolidate_memory_node(state: AgentMemoryState) -> dict:
 builder = StateGraph(AgentMemoryState)
 
 builder.add_node("retrieve_and_filter", retrieve_and_filter_context_node)
-builder.add_node("call_qwen", call_qwen_agent_node)
+builder.add_node("call_qwen", call_qwen_inference_node)  # Fixed NameError here
 builder.add_node("evict_and_consolidate", evict_and_consolidate_memory_node)
 
 builder.set_entry_point("retrieve_and_filter")

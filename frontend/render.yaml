@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: wealthwise-frontend
+    name: omnimemory-ai-frontend
     env: docker
     plan: free
     autoDeploy: true

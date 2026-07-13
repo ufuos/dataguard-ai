@@ -1,65 +1,53 @@
 /**
- * Formatting utilities
- * Functions for formatting currencies, dates, numbers, and other display values
+ * Formatting utilities for Omnimemory-AI
+ * Functions for formatting context token usage, semantic scores, relative memory age,
+ * search latency, and high-frequency memory ingestion data.
  */
 
-import { CURRENCY_LOCALE, DEFAULT_CURRENCY } from './constants';
-
-/**
- * Format currency with proper locale and symbol
- */
-export const formatCurrency = (
-  amount: number,
-  currency: string = DEFAULT_CURRENCY,
-  options: Intl.NumberFormatOptions = {}
-): string => {
-  return new Intl.NumberFormat(CURRENCY_LOCALE, {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-    ...options,
-  }).format(amount);
-};
+import { MEMORY_LOCALE, DEFAULT_TIMEZONE } from './constants';
 
 /**
- * Format large numbers with K, M, B suffixes
+ * Format token counts into readable metrics (e.g., "12.5k tokens")
  */
-export const formatCompactNumber = (num: number): string => {
-  return new Intl.NumberFormat(CURRENCY_LOCALE, {
+export const formatTokenCount = (tokens: number): string => {
+  return `${new Intl.NumberFormat(MEMORY_LOCALE, {
     notation: 'compact',
     compactDisplay: 'short',
     maximumFractionDigits: 1,
-  }).format(num);
+  }).format(tokens).toLowerCase()} tokens`;
 };
 
 /**
- * Format number with commas
+ * Format confidence, cosine similarity, or semantic relevance scores into percentages
  */
-export const formatNumber = (
-  num: number,
-  decimals: number = 0
+export const formatSemanticScore = (
+  score: number, 
+  includeSign: boolean = false
 ): string => {
-  return new Intl.NumberFormat(CURRENCY_LOCALE, {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(num);
+  // Assuming raw scores are between -1.0 and 1.0 (like cosine similarity)
+  const percentage = score * 100;
+  const sign = includeSign && percentage >= 0 ? '+' : '';
+  return `${sign}${percentage.toFixed(1)}% match`;
 };
 
 /**
- * Format percentage
+ * Format model latency or memory retrieval duration with microsecond precision if needed
  */
-export const formatPercentage = (
-  value: number,
-  decimals: number = 1
-): string => {
-  return `${value >= 0 ? '+' : ''}${value.toFixed(decimals)}%`;
+export const formatExecutionTime = (ms: number): string => {
+  if (ms < 1) {
+    return `${(ms * 1000).toFixed(0)}µs`; // Microseconds for fast cache hits
+  }
+  if (ms < 1000) {
+    return `${ms.toFixed(0)}ms`;
+  }
+  return `${(ms / 1000).toFixed(2)}s`;
 };
 
 /**
- * Format date relative to now (e.g., "2 hours ago")
+ * Format date relative to memory consolidation stages (e.g., "just now", "3 days ago")
+ * Crucial for long-term vs short-term memory decay calculations.
  */
-export const formatRelativeTime = (date: Date | string): string => {
+export const formatRelativeMemoryAge = (date: Date | string | number): string => {
   const now = new Date();
   const target = new Date(date);
   const diffMs = now.getTime() - target.getTime();
@@ -68,70 +56,24 @@ export const formatRelativeTime = (date: Date | string): string => {
   const diffHours = Math.floor(diffMins / 60);
   const diffDays = Math.floor(diffHours / 24);
 
+  if (diffSecs < 10) return 'in working memory';
   if (diffSecs < 60) return 'just now';
-  if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
-  if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
-  if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays < 7) return `${diffDays}d ago`;
 
-  return formatDate(target);
-};
-
-/**
- * Format date in readable format
- */
-export const formatDate = (
-  date: Date | string,
-  options: Intl.DateTimeFormatOptions = {}
-): string => {
-  return new Intl.DateTimeFormat(CURRENCY_LOCALE, {
+  return new Intl.DateTimeFormat(MEMORY_LOCALE, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
-    ...options,
-  }).format(new Date(date));
+  }).format(target);
 };
 
 /**
- * Format date and time
+ * Format memory payload or vector embedding payload sizes
  */
-export const formatDateTime = (date: Date | string): string => {
-  return formatDate(date, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-};
-
-/**
- * Format time only
- */
-export const formatTime = (date: Date | string): string => {
-  return new Intl.DateTimeFormat(CURRENCY_LOCALE, {
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(date));
-};
-
-/**
- * Format duration in ms to readable string
- */
-export const formatDuration = (ms: number): string => {
-  const seconds = Math.floor(ms / 1000);
-  const minutes = Math.floor(seconds / 60);
-  const hours = Math.floor(minutes / 60);
-
-  if (hours > 0) return `${hours}h ${minutes % 60}m`;
-  if (minutes > 0) return `${minutes}m ${seconds % 60}s`;
-  return `${seconds}s`;
-};
-
-/**
- * Format file size
- */
-export const formatFileSize = (bytes: number): string => {
-  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+export const formatMemoryPayloadSize = (bytes: number): string => {
+  const units = ['B', 'KB', 'MB', 'GB'];
   let unitIndex = 0;
   let size = bytes;
 
@@ -144,22 +86,27 @@ export const formatFileSize = (bytes: number): string => {
 };
 
 /**
- * Format phone number
+ * Truncate long context strings or system prompt blocks for logs and clean console displays
  */
-export const formatPhoneNumber = (phone: string): string => {
-  const cleaned = phone.replace(/\D/g, '');
-  const match = cleaned.match(/^(\d{3})(\d{3})(\d{4})$/);
-  if (match) {
-    return `(${match[1]}) ${match[2]}-${match[3]}`;
-  }
-  return phone;
+export const truncateContext = (text: string, maxLength: number = 60): string => {
+  if (text.length <= maxLength) return text;
+  return `${text.slice(0, maxLength)}... [truncated]`;
 };
 
 /**
- * Mask sensitive data (e.g., credit card, SSN)
+ * Standardize absolute timestamps for memory metadata sheets
  */
-export const maskSensitive = (value: string, visibleChars: number = 4): string => {
-  if (value.length <= visibleChars) return value;
-  const masked = '*'.repeat(value.length - visibleChars);
-  return masked + value.slice(-visibleChars);
+export const formatMemoryTimestamp = (
+  date: Date | string | number,
+  includeTime: boolean = true
+): string => {
+  const options: Intl.DateTimeFormatOptions = {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: DEFAULT_TIMEZONE,
+    ...(includeTime && { hour: 'numeric', minute: '2-digit', second: '2-digit' }),
+  };
+  
+  return new Intl.DateTimeFormat(MEMORY_LOCALE, options).format(new Date(date));
 };

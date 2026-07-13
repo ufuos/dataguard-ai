@@ -17,7 +17,7 @@ import NotFound from "./pages/NotFound";
 import Chat from "./pages/chat";
 import Docs from "./pages/docs";
 import Features from "./pages/features";
-
+import Index from "./pages/Index";
 const queryClient = new QueryClient();
 
 const App = () => (

@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { memoryApi } from "../api/memoryApi";
+import { chatApi } from "../api/chatApi";
 
 export type MemoryType = "episodic" | "semantic" | "procedural";
 
