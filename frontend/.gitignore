@@ -1,5 +1,8 @@
 # dependencies (bun install)
 node_modules
+api
+app.tsx
+hooks
 
 # output
 out
