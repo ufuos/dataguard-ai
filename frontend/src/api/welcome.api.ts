@@ -1,6 +1,6 @@
 /**
- * Welcome/Health API endpoints
- * Endpoints for checking API status and initial app data
+ * Welcome/Health API endpoints for omnimemory-ai
+ * Endpoints for checking memory graph status, system health, and core vector metrics.
  */
 
 import apiClient, { ApiResponse } from './client';
@@ -10,17 +10,22 @@ export interface WelcomeData {
   version: string;
   status: 'healthy' | 'degraded' | 'maintenance';
   timestamp: string;
-  features: string[];
+  features: {
+    vectorSync: boolean;
+    contextRetrieval: boolean;
+    graphRelations: boolean;
+    [key: string]: boolean;
+  };
 }
 
 export interface AppStats {
   totalUsers: number;
-  totalAgentRuns: number;
-  savingsGenerated: number;
+  totalMemoriesStored: number;   // Total chunks / embeddings ingested
+  totalRecallOperations: number; // Search, retrieval, and context injection queries handled
 }
 
 /**
- * Get welcome/health check data
+ * Get welcome/health check data for the memory engine
  */
 export const getWelcome = async (): Promise<WelcomeData> => {
   const response = await apiClient.get<ApiResponse<WelcomeData>>('/welcome');
@@ -28,7 +33,7 @@ export const getWelcome = async (): Promise<WelcomeData> => {
 };
 
 /**
- * Get application statistics
+ * Get overall memory network statistics
  */
 export const getAppStats = async (): Promise<AppStats> => {
   const response = await apiClient.get<ApiResponse<AppStats>>('/stats');
@@ -36,7 +41,7 @@ export const getAppStats = async (): Promise<AppStats> => {
 };
 
 /**
- * Check API health status
+ * Check core API and Vector DB health status
  */
 export const checkHealth = async (): Promise<boolean> => {
   try {

@@ -39,7 +39,9 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     # Third-party
+    'drf_spectacular',
     'rest_framework',
+    'rest_framework_simplejwt.token_blacklist',
     'corsheaders',  # Added for CORS support
 
     # Local
@@ -133,7 +135,8 @@ STATIC_URL = 'static/'
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.AllowAny',
-    ]
+    ],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
 # CORS Configuration

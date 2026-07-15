@@ -1,6 +1,7 @@
 /**
  * useAuth Hook
  * Authentication management hook with login, logout, and session handling
+ * Customized for OmniMemory AI
  */
 
 import { useCallback } from 'react';
@@ -74,7 +75,7 @@ export const useAuth = () => {
       
       toast({
         title: 'Welcome back!',
-        description: `Logged in as ${data.user.name}`,
+        description: `Logged in as ${data.user.name}. Your OmniMemory is synchronized.`,
       });
       
       navigate(ROUTES.DASHBOARD);
@@ -108,7 +109,7 @@ export const useAuth = () => {
       
       toast({
         title: 'Account created!',
-        description: 'Welcome to WealthWise',
+        description: 'Welcome to OmniMemory AI. Let’s start capture your ideas.',
       });
       
       navigate(ROUTES.DASHBOARD);
@@ -136,8 +137,8 @@ export const useAuth = () => {
     onSettled: () => {
       navigate(ROUTES.LOGIN);
       toast({
-        title: 'Logged out',
-        description: 'See you soon!',
+        title: 'Session closed',
+        description: 'Your memory cache has been safely locked. See you soon!',
       });
     },
   });

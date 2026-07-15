@@ -1,6 +1,6 @@
 /**
  * useAgentRunner Hook
- * Manages the execution and monitoring of AI agents
+ * Manages the execution and monitoring of AI agents for Omnimemory AI
  */
 
 import { useState, useCallback, useEffect } from 'react';
@@ -17,7 +17,7 @@ interface UseAgentRunnerOptions {
 }
 
 /**
- * Hook for running and monitoring AI agents
+ * Hook for running and monitoring AI memory agents
  */
 export const useAgentRunner = (options: UseAgentRunnerOptions = {}) => {
   const { onComplete, onError } = options;
@@ -52,16 +52,16 @@ export const useAgentRunner = (options: UseAgentRunnerOptions = {}) => {
       completeRun(runStatus.output);
       onComplete?.(runStatus.output);
       toast({
-        title: 'Analysis Complete',
-        description: 'Your financial insights are ready!',
+        title: 'Synthesis Complete',
+        description: 'Your memory graph and insights are fully updated!',
       });
     } else if (runStatus.status === AGENT_STATUS.ERROR) {
       setIsPolling(false);
       failRun(runStatus.error || 'An error occurred');
       onError?.(runStatus.error || 'An error occurred');
       toast({
-        title: 'Agent Error',
-        description: runStatus.error || 'Something went wrong',
+        title: 'Memory Agent Error',
+        description: runStatus.error || 'Something went wrong during indexing',
         variant: 'destructive',
       });
     }
@@ -75,7 +75,7 @@ export const useAgentRunner = (options: UseAgentRunnerOptions = {}) => {
       if (!selectedAgent) {
         toast({
           title: 'No Agent Selected',
-          description: 'Please select an agent first',
+          description: 'Please select a memory agent first',
           variant: 'destructive',
         });
         return;
@@ -92,12 +92,12 @@ export const useAgentRunner = (options: UseAgentRunnerOptions = {}) => {
 
         toast({
           title: 'Agent Started',
-          description: `${selectedAgent.name} is analyzing your data...`,
+          description: `${selectedAgent.name} is indexing and consolidating your memory vectors...`,
         });
 
         return run;
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Failed to start agent';
+        const message = error instanceof Error ? error.message : 'Failed to initialize agent';
         failRun(message);
         onError?.(message);
       }
@@ -116,70 +116,70 @@ export const useAgentRunner = (options: UseAgentRunnerOptions = {}) => {
         startRun(selectedAgent.id, selectedAgent.type);
 
         toast({
-          title: 'Agent Started',
-          description: `${selectedAgent.name} is analyzing your data...`,
+          title: 'Agent Started (Demo)',
+          description: `${selectedAgent.name} is building semantic connections...`,
         });
 
-        // Simulate processing time
+        // Simulate memory ingestion and processing time
         await delay(2000 + Math.random() * 2000);
 
-        // Generate mock output
+        // Generate mock memory-focused output
         const mockOutput: AgentOutput = {
-          summary: `Based on your financial data, here are personalized recommendations from ${selectedAgent.name}.`,
+          summary: `Based on your recent interactions and knowledge base, here is the cognitive synthesis from ${selectedAgent.name}.`,
           recommendations: [
             {
               id: '1',
-              title: 'Optimize Monthly Savings',
-              description: 'Increase your savings rate by 5% by reducing discretionary spending.',
+              title: 'Consolidate Contextual Nodes',
+              description: 'Merge 14 floating notes related to your current software architecture into a centralized concept map.',
               priority: 'high',
-              potentialSavings: 250,
-              action: 'Set up automatic transfers to savings',
+              potentialSavings: 45, // Saved 45 minutes of search time
+              action: 'Approve automatic structural linking',
             },
             {
               id: '2',
-              title: 'Review Subscription Services',
-              description: 'Cancel unused subscriptions to save money.',
+              title: 'Resolve Contradictory Information',
+              description: 'Found conflicting data points regarding scheduled project deadlines between email drafts and chats.',
               priority: 'medium',
-              potentialSavings: 75,
-              action: 'Audit current subscriptions',
+              potentialSavings: 15,
+              action: 'Review conflicting timeline entries',
             },
             {
               id: '3',
-              title: 'Refinance High-Interest Debt',
-              description: 'Consider consolidating high-interest debt.',
+              title: 'Surface Forgotten Ideas',
+              description: 'We found an old conceptual design from last quarter that directly shares 85% contextual overlap with your active project.',
               priority: 'high',
-              potentialSavings: 150,
-              action: 'Compare refinancing options',
+              potentialSavings: 120,
+              action: 'Recall related design document',
             },
           ],
           insights: [
             {
               id: '1',
-              title: 'Savings Rate',
-              value: '18%',
+              title: 'Semantic Graph Density',
+              value: 'High (+24%)',
               trend: 'up',
-              description: 'Your savings rate has improved by 3% this quarter.',
+              description: 'You are making strong associative leaps between separate research folders.',
             },
             {
               id: '2',
-              title: 'Monthly Spending',
-              value: '$3,450',
+              title: 'Information Entropy',
+              value: 'Low (0.34)',
               trend: 'down',
-              description: 'Spending decreased by 8% compared to last month.',
+              description: 'Unstructured cognitive clutter has reduced significantly after organizing this batch.',
             },
             {
               id: '3',
-              title: 'Investment Growth',
-              value: '+12.5%',
-              trend: 'up',
-              description: 'Portfolio is outperforming market averages.',
+              title: 'Retrieval Latency',
+              value: '84ms',
+              trend: 'up', // 'up' in terms of improvement/health
+              description: 'Core memory nodes are highly indexed and easily recallable by natural prompts.',
             },
           ],
           metrics: {
-            savingsRate: 18,
-            monthlySpending: 3450,
-            investmentGrowth: 12.5,
-            debtToIncome: 28,
+            recallAccuracy: 96,
+            knowledgeGraphDensity: 74,
+            cognitiveLoadReduction: 35,
+            activeConnections: 1422,
           },
         };
 
@@ -187,13 +187,13 @@ export const useAgentRunner = (options: UseAgentRunnerOptions = {}) => {
         onComplete?.(mockOutput);
 
         toast({
-          title: 'Analysis Complete',
-          description: 'Your financial insights are ready!',
+          title: 'Synthesis Complete',
+          description: 'Your memory graph and insights are fully updated!',
         });
 
         return mockOutput;
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Analysis failed';
+        const message = error instanceof Error ? error.message : 'Memory synthesis failed';
         failRun(message);
         onError?.(message);
       }
@@ -217,8 +217,8 @@ export const useAgentRunner = (options: UseAgentRunnerOptions = {}) => {
     cancelRun();
 
     toast({
-      title: 'Agent Cancelled',
-      description: 'The analysis has been stopped.',
+      title: 'Agent Aborted',
+      description: 'The memory consolidation agent was stopped.',
     });
   }, [runId, cancelAgentMutation, cancelRun]);
 

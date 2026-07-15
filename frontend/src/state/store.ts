@@ -1,5 +1,5 @@
 /**
- * Global Zustand Store
+ * Global Zustand Store - omnimemory-ai
  * Combines all state slices into a single store with persistence
  */
 
@@ -57,7 +57,7 @@ export const useStore = create<AppStore>()(
         }),
     }),
     {
-      name: 'wealthwise-storage',
+      name: 'omnimemory-ai-storage',
       storage: createJSONStorage(() => localStorage),
       // Only persist certain fields
       partialize: (state) => ({

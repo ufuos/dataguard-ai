@@ -1,9 +1,16 @@
 /**
- * useFetch Hook
- * Generic data fetching hook with loading, error, and refetch capabilities
+ * useFetch Hook with Memory/Cache capabilities
+ * Optimized for omnimemory-ai to prevent redundant network/LLM requests.
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+
+// Global memory cache store
+interface CacheEntry<T> {
+  data: T;
+  timestamp: number;
+}
+const memoryCache = new Map<string, CacheEntry<any>>();
 
 interface FetchState<T> {
   data: T | null;
@@ -11,44 +18,103 @@ interface FetchState<T> {
   error: Error | null;
 }
 
-interface UseFetchOptions {
+interface UseFetchOptions<T> {
   immediate?: boolean;
-  onSuccess?: <T>(data: T) => void;
+  onSuccess?: (data: T) => void;
   onError?: (error: Error) => void;
+  /** Unique key to store and retrieve data from the omni-memory cache */
+  cacheKey?: string;
+  /** Time-to-live for cache in milliseconds. Defaults to 5 minutes (300,000ms) */
+  ttl?: number;
+  /** Force network request and bypass cache */
+  skipCache?: boolean;
 }
 
 /**
- * Generic hook for fetching data with status management
+ * Generic hook for fetching data with built-in memory/caching and status management.
  * @param fetchFn - Async function that returns data
- * @param options - Optional configuration
+ * @param options - Optional configuration including cache rules
  */
 export const useFetch = <T>(
   fetchFn: () => Promise<T>,
-  options: UseFetchOptions = {}
+  options: UseFetchOptions<T> = {}
 ) => {
-  const { immediate = true, onSuccess, onError } = options;
+  const { 
+    immediate = true, 
+    onSuccess, 
+    onError, 
+    cacheKey, 
+    ttl = 300000, 
+    skipCache = false 
+  } = options;
 
-  const [state, setState] = useState<FetchState<T>>({
-    data: null,
-    isLoading: immediate,
-    error: null,
+  // Use refs for functions to prevent unnecessary rerenders and infinite loops
+  const fetchFnRef = useRef(fetchFn);
+  const onSuccessRef = useRef(onSuccess);
+  const onErrorRef = useRef(onError);
+
+  useEffect(() => {
+    fetchFnRef.current = fetchFn;
+    onSuccessRef.current = onSuccess;
+    onErrorRef.current = onError;
+  }, [fetchFn, onSuccess, onError]);
+
+  // Initial state check: can we instantly serve from memory?
+  const getCachedData = useCallback((): T | null => {
+    if (!cacheKey || skipCache) return null;
+    const cached = memoryCache.get(cacheKey);
+    if (cached) {
+      const isExpired = Date.now() - cached.timestamp > ttl;
+      if (!isExpired) {
+        return cached.data as T;
+      }
+      // Clean up expired cache
+      memoryCache.delete(cacheKey);
+    }
+    return null;
+  }, [cacheKey, ttl, skipCache]);
+
+  const [state, setState] = useState<FetchState<T>>(() => {
+    const cached = getCachedData();
+    return {
+      data: cached,
+      isLoading: immediate && !cached, // Don't show loading state if we have cached data
+      error: null,
+    };
   });
 
   const execute = useCallback(async () => {
+    // 1. Check memory cache first
+    const cachedData = getCachedData();
+    if (cachedData) {
+      setState({ data: cachedData, isLoading: false, error: null });
+      onSuccessRef.current?.(cachedData);
+      return cachedData;
+    }
+
     setState((prev) => ({ ...prev, isLoading: true, error: null }));
 
     try {
-      const data = await fetchFn();
+      const data = await fetchFnRef.current();
+      
+      // 2. Commit to omni-memory if key is provided
+      if (cacheKey) {
+        memoryCache.set(cacheKey, {
+          data,
+          timestamp: Date.now(),
+        });
+      }
+
       setState({ data, isLoading: false, error: null });
-      onSuccess?.(data);
+      onSuccessRef.current?.(data);
       return data;
     } catch (err) {
       const error = err instanceof Error ? err : new Error('An error occurred');
       setState((prev) => ({ ...prev, isLoading: false, error }));
-      onError?.(error);
+      onErrorRef.current?.(error);
       throw error;
     }
-  }, [fetchFn, onSuccess, onError]);
+  }, [cacheKey, getCachedData]);
 
   const refetch = useCallback(() => {
     return execute();

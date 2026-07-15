@@ -1,15 +1,30 @@
 /**
- * Authentication API endpoints
- * Handles login, registration, and token management
+ * Authentication & Identity API endpoints for Omnimemory AI
+ * Handles login, registration, token management, and AI memory context initialization.
  */
 
 import apiClient, { ApiResponse } from './client';
+
+export interface MemoryPreferences {
+  /** Enables or disables the AI's long-term memory retrieval */
+  isMemoryEnabled: boolean;
+  /** Automatically scrub sensitive data (PII, credit cards, SSNs) before storage */
+  autoPrivacyScrubbing: boolean;
+  /** Retention policy for personal memory graphs (e.g., 'indefinite', '30-days') */
+  retentionPolicy: 'indefinite' | '30-days' | '90-days';
+  /** Max depth or token count allocated for personal context windows */
+  contextWindowLimit?: number;
+}
 
 export interface User {
   id: string;
   email: string;
   name: string;
   avatar?: string;
+  /** The AI plan tier regulating total memory vectors allowed (e.g., 'free', 'pro', 'enterprise') */
+  aiTier: 'free' | 'pro' | 'enterprise';
+  /** Custom user configurations for semantic memory processing */
+  memoryPreferences: MemoryPreferences;
   createdAt: string;
   updatedAt: string;
 }
@@ -28,6 +43,8 @@ export interface RegisterData {
   name: string;
   email: string;
   password: string;
+  /** Optional onboarding defaults for initial memory setup */
+  memoryPreferences?: Partial<MemoryPreferences>;
 }
 
 export interface AuthResponse {
@@ -44,7 +61,7 @@ export const login = async (credentials: LoginCredentials): Promise<AuthResponse
 };
 
 /**
- * Register new user
+ * Register new user with default memory settings
  */
 export const register = async (data: RegisterData): Promise<AuthResponse> => {
   const response = await apiClient.post<ApiResponse<AuthResponse>>('/auth/register', data);
@@ -52,14 +69,14 @@ export const register = async (data: RegisterData): Promise<AuthResponse> => {
 };
 
 /**
- * Logout user (invalidate tokens server-side)
+ * Logout user (invalidate tokens server-side and clear local session vector cache)
  */
 export const logout = async (): Promise<void> => {
   await apiClient.post('/auth/logout');
 };
 
 /**
- * Get current user profile
+ * Get current user profile alongside active memory/AI configuration
  */
 export const getCurrentUser = async (): Promise<User> => {
   const response = await apiClient.get<ApiResponse<User>>('/auth/me');
@@ -67,10 +84,18 @@ export const getCurrentUser = async (): Promise<User> => {
 };
 
 /**
- * Update user profile
+ * Update general user profile
  */
 export const updateProfile = async (data: Partial<User>): Promise<User> => {
   const response = await apiClient.patch<ApiResponse<User>>('/auth/profile', data);
+  return response.data.data;
+};
+
+/**
+ * Update explicit AI memory configuration parameters
+ */
+export const updateMemoryPreferences = async (data: Partial<MemoryPreferences>): Promise<MemoryPreferences> => {
+  const response = await apiClient.patch<ApiResponse<MemoryPreferences>>('/auth/memory-settings', data);
   return response.data.data;
 };
 

@@ -8,9 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Pin, PinOff, Trash2, Edit3, Plus, Search, Brain, Clock4 } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { useStore, type Memory, type MemoryType } from "@/lib/store";
+import { cn } from "@/lib/utils.ts";
 import { toast } from "sonner";
+import { memoryApi, Memory, MemoryType } from "@/api/memoryApi"; // imported our new api layer
 
 const typeColors: Record<MemoryType, string> = {
   episodic: "from-violet-500 to-fuchsia-500",
@@ -19,16 +19,71 @@ const typeColors: Record<MemoryType, string> = {
 };
 
 export default function MemoryPage() {
-  // Dynamically set page meta title natively via side effect
-  useEffect(() => {
-    document.title = "Memory Timeline — OmniMemory";
-  }, []);
-
-  const { memories, addMemory, updateMemory, deleteMemory, togglePinMemory } = useStore();
+  const [memories, setMemories] = useState<Memory[]>([]);
   const [tab, setTab] = useState<"all" | MemoryType>("all");
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<Memory | null>(null);
   const [creating, setCreating] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch memories on mount
+  const fetchMemories = async () => {
+    try {
+      setLoading(true);
+      const data = await memoryApi.getAll();
+      setMemories(data);
+    } catch (err) {
+      toast.error("Failed to load memories from backend");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    document.title = "Memory Timeline — OmniMemory";
+    fetchMemories();
+  }, []);
+
+  const handleCreate = async (payload: any) => {
+    try {
+      const newMemory = await memoryApi.create(payload);
+      setMemories((prev) => [newMemory, ...prev]);
+      setCreating(false);
+      toast.success("Memory saved");
+    } catch (err) {
+      toast.error("Failed to save memory");
+    }
+  };
+
+  const handleUpdate = async (id: string, payload: any) => {
+    try {
+      const updated = await memoryApi.update(id, payload);
+      setMemories((prev) => prev.map((m) => (m.id === id ? updated : m)));
+      setEditing(null);
+      toast.success("Memory updated");
+    } catch (err) {
+      toast.error("Failed to update memory");
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    try {
+      await memoryApi.delete(id);
+      setMemories((prev) => prev.filter((m) => m.id !== id));
+      toast.success("Memory deleted");
+    } catch (err) {
+      toast.error("Failed to delete memory");
+    }
+  };
+
+  const handleTogglePin = async (id: string) => {
+    try {
+      const updated = await memoryApi.togglePin(id);
+      setMemories((prev) => prev.map((m) => (m.id === id ? updated : m)));
+    } catch (err) {
+      toast.error("Failed to toggle pin state");
+    }
+  };
 
   const filtered = useMemo(
     () => memories
@@ -59,7 +114,7 @@ export default function MemoryPage() {
           </DialogTrigger>
           <DialogContent className="rounded-2xl glass-strong sm:max-w-lg">
             <MemoryForm
-              onSubmit={(m) => { addMemory(m); setCreating(false); toast.success("Memory saved"); }}
+              onSubmit={handleCreate}
               onCancel={() => setCreating(false)}
             />
           </DialogContent>
@@ -68,46 +123,50 @@ export default function MemoryPage() {
 
       <div className="relative">
         <div className="absolute left-4 top-0 bottom-0 hidden w-px bg-gradient-to-b from-primary/40 via-border to-transparent sm:block" />
-        <ul className="space-y-4">
-          {filtered.map((m, i) => (
-            <motion.li key={m.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.03 }}
-              className="relative sm:pl-12">
-              <span className={cn("absolute left-2 top-6 hidden h-4 w-4 rounded-full bg-gradient-to-br ring-4 ring-background sm:block", typeColors[m.type])} />
-              <div className="rounded-2xl glass border border-border/40 p-5 transition hover:shadow-glow">
-                <div className="flex flex-wrap items-start gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="outline" className={cn("rounded-full border-0 bg-gradient-to-r text-[10px] font-medium uppercase tracking-wider text-primary-foreground", typeColors[m.type])}>{m.type}</Badge>
-                      {m.tags.map((t) => <Badge key={t} variant="outline" className="rounded-full border-border/60 text-[10px]">#{t}</Badge>)}
-                      <span className="ml-auto inline-flex items-center gap-1 text-xs text-muted-foreground">
-                        <Clock4 className="h-3 w-3" />{new Date(m.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
-                      </span>
+        {loading ? (
+          <div className="text-center py-12 text-sm text-muted-foreground animate-pulse">Retrieving memories from neural link...</div>
+        ) : (
+          <ul className="space-y-4">
+            {filtered.map((m, i) => (
+              <motion.li key={m.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.03 }}
+                className="relative sm:pl-12">
+                <span className={cn("absolute left-2 top-6 hidden h-4 w-4 rounded-full bg-gradient-to-br ring-4 ring-background sm:block", typeColors[m.type])} />
+                <div className="rounded-2xl glass border border-border/40 p-5 transition hover:shadow-glow">
+                  <div className="flex flex-wrap items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="outline" className={cn("rounded-full border-0 bg-gradient-to-r text-[10px] font-medium uppercase tracking-wider text-primary-foreground", typeColors[m.type])}>{m.type}</Badge>
+                        {m.tags.map((t) => <Badge key={t} variant="outline" className="rounded-full border-border/60 text-[10px]">#{t}</Badge>)}
+                        <span className="ml-auto inline-flex items-center gap-1 text-xs text-muted-foreground">
+                          <Clock4 className="h-3 w-3" />{new Date(m.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
+                        </span>
+                      </div>
+                      <h3 className="mt-2 font-display text-lg font-semibold">{m.title}</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">{m.content}</p>
+                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        <Meter label="Importance" value={m.importance} tone="primary" />
+                        <Meter label={m.decay > 50 ? "Fresh" : "Decaying"} value={m.decay} tone={m.decay > 50 ? "accent" : "destructive"} />
+                      </div>
                     </div>
-                    <h3 className="mt-2 font-display text-lg font-semibold">{m.title}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">{m.content}</p>
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                      <Meter label="Importance" value={m.importance} tone="primary" />
-                      <Meter label={m.decay > 50 ? "Fresh" : "Decaying"} value={m.decay} tone={m.decay > 50 ? "accent" : "destructive"} />
+                    <div className="flex shrink-0 flex-col gap-1">
+                      <Button variant="ghost" size="icon" onClick={() => handleTogglePin(m.id)} aria-label="pin">
+                        {m.pinned ? <Pin className="h-4 w-4 text-accent" /> : <PinOff className="h-4 w-4 text-muted-foreground" />}
+                      </Button>
+                      <Button variant="ghost" size="icon" onClick={() => setEditing(m)}><Edit3 className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="icon" onClick={() => handleDelete(m.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                     </div>
-                  </div>
-                  <div className="flex shrink-0 flex-col gap-1">
-                    <Button variant="ghost" size="icon" onClick={() => togglePinMemory(m.id)} aria-label="pin">
-                      {m.pinned ? <Pin className="h-4 w-4 text-accent" /> : <PinOff className="h-4 w-4 text-muted-foreground" />}
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => setEditing(m)}><Edit3 className="h-4 w-4" /></Button>
-                    <Button variant="ghost" size="icon" onClick={() => { deleteMemory(m.id); toast.success("Memory deleted"); }}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                   </div>
                 </div>
-              </div>
-            </motion.li>
-          ))}
-          {filtered.length === 0 && (
-            <li className="grid place-items-center rounded-2xl glass p-12 text-center">
-              <Brain className="h-8 w-8 text-muted-foreground" />
-              <p className="mt-3 text-sm text-muted-foreground">No memories match your filters yet.</p>
-            </li>
-          )}
-        </ul>
+              </motion.li>
+            ))}
+            {filtered.length === 0 && (
+              <li className="grid place-items-center rounded-2xl glass p-12 text-center">
+                <Brain className="h-8 w-8 text-muted-foreground" />
+                <p className="mt-3 text-sm text-muted-foreground">No memories match your filters yet.</p>
+              </li>
+            )}
+          </ul>
+        )}
       </div>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
@@ -115,7 +174,7 @@ export default function MemoryPage() {
           {editing && (
             <MemoryForm
               initial={editing}
-              onSubmit={(patch) => { updateMemory(editing.id, patch); setEditing(null); toast.success("Memory updated"); }}
+              onSubmit={(patch) => handleUpdate(editing.id, patch)}
               onCancel={() => setEditing(null)}
             />
           )}
@@ -151,7 +210,7 @@ function MemoryForm({ initial, onSubmit, onCancel }: { initial?: Memory; onSubmi
           <div><label className="text-xs text-muted-foreground">Type</label>
             <div className="mt-1 flex gap-1 rounded-xl glass p-1">
               {(["episodic", "semantic", "procedural"] as MemoryType[]).map((t) => (
-                <button key={t} onClick={() => setType(t)} className={cn("flex-1 rounded-lg px-2 py-1.5 text-xs capitalize transition", type === t ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent/30")}>{t}</button>
+                <button key={t} type="button" onClick={() => setType(t)} className={cn("flex-1 rounded-lg px-2 py-1.5 text-xs capitalize transition", type === t ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent/30")}>{t}</button>
               ))}
             </div>
           </div>
@@ -163,7 +222,7 @@ function MemoryForm({ initial, onSubmit, onCancel }: { initial?: Memory; onSubmi
       </div>
       <DialogFooter>
         <Button variant="ghost" onClick={onCancel}>Cancel</Button>
-        <Button variant="hero" onClick={() => onSubmit({ title, content, type, importance, decay: initial?.decay ?? 95, tags: tags.split(",").map((t) => t.trim()).filter(Boolean) })}>
+        <Button variant="hero" onClick={() => onSubmit({ title, content, type, importance, tags: tags.split(",").map((t) => t.trim()).filter(Boolean) })}>
           {initial ? "Save changes" : "Create memory"}
         </Button>
       </DialogFooter>

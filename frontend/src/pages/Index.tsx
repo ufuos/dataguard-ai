@@ -1,10 +1,55 @@
+import { useEffect, useState } from 'react'; // Added React state/effect hooks
+import { Footer } from '@/components/layout/Footer';
+import { ROUTES } from '@/utils/constants';
 import { motion } from "framer-motion";
 import { ArrowRight, Brain, Sparkles, Layers, ShieldCheck, Zap, Network, Clock4, Check } from "lucide-react";
 import { MarketingShell } from "@/components/layout/MarketingShell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import aiAgentImage from '@/assets/welcome/ai_agent_welcome.png';
+// Import your new API client
+import { fetchPlatformStats, PlatformStats } from '@/api/indexApi.ts';
 
 export default function Index() {
+  // State to hold the dynamic platform statistics
+  const [stats, setStats] = useState<PlatformStats>({
+    memoryScore: 94,
+    memoryScoreLabel: "+6 this week",
+    activeMemories: 1284,
+    activeMemoriesLabel: "32 pinned",
+    recallLatencyMs: 42,
+    recallLatencyLabel: "p95 globally"
+  });
+
+  // Pull data on component mount
+  useEffect(() => {
+    fetchPlatformStats().then((data) => {
+      setStats(data);
+    });
+  }, []);
+
+  // Map state values to their corresponding icons and keys
+  const statCards = [
+    { 
+      label: "Memory Score", 
+      value: stats.memoryScore.toString(), 
+      icon: Brain, 
+      sub: stats.memoryScoreLabel 
+    },
+    { 
+      label: "Active Memories", 
+      value: stats.activeMemories.toLocaleString(), 
+      icon: Layers, 
+      sub: stats.activeMemoriesLabel 
+    },
+    { 
+      label: "Recall Latency", 
+      value: `${stats.recallLatencyMs}ms`, 
+      icon: Zap, 
+      sub: stats.recallLatencyLabel 
+    },
+  ];
+
   return (
     <MarketingShell>
       {/* Hero Section */}
@@ -27,12 +72,12 @@ export default function Index() {
             OmniMemory gives your agents perfect long-term recall — episodic, semantic, and procedural — with importance scoring, decay, and instant vector retrieval.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <a href="/register">
+            <a href={ROUTES.REGISTER || "/register"}>
               <Button variant="hero" size="xl" className="rounded-full">
                 Start free <ArrowRight className="h-4 w-4 ml-1" />
               </Button>
             </a>
-            <a href="/dashboard">
+            <a href={ROUTES.DASHBOARD || "/dashboard"}>
               <Button variant="glass" size="xl" className="rounded-full">
                 Live demo
               </Button>
@@ -58,12 +103,9 @@ export default function Index() {
               <div className="h-2.5 w-2.5 rounded-full bg-green-400/70" />
               <span className="ml-3 text-xs text-muted-foreground">app.omnimemory.ai/dashboard</span>
             </div>
+            
             <div className="grid gap-4 p-6 sm:grid-cols-3">
-              {[
-                { label: "Memory Score", value: "94", icon: Brain, sub: "+6 this week" },
-                { label: "Active Memories", value: "1,284", icon: Layers, sub: "32 pinned" },
-                { label: "Recall Latency", value: "42ms", icon: Zap, sub: "p95 globally" },
-              ].map((s) => (
+              {statCards.map((s) => (
                 <div key={s.label} className="rounded-2xl border border-slate-200/40 dark:border-slate-800/40 bg-white/40 dark:bg-slate-950/40 backdrop-blur-md p-5 text-left">
                   <div className="flex items-center justify-between text-muted-foreground">
                     <span className="text-xs uppercase tracking-wider">{s.label}</span>
@@ -73,6 +115,18 @@ export default function Index() {
                   <div className="mt-1 text-xs text-indigo-500 dark:text-indigo-400">{s.sub}</div>
                 </div>
               ))}
+            </div>
+
+            {/* AI Agent Welcome Image */}
+            <div className="px-6 pb-6">
+              <motion.img 
+                src={aiAgentImage} 
+                alt="AI Agent Welcome Dashboard" 
+                className="w-full h-auto rounded-2xl border border-slate-200/30 dark:border-slate-800/30 object-cover shadow-inner"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.4, duration: 0.5 }}
+              />
             </div>
           </div>
         </motion.div>
@@ -115,10 +169,10 @@ export default function Index() {
           <h2 className="font-sans text-3xl font-semibold sm:text-4xl">Give your agents a memory worth keeping.</h2>
           <p className="mx-auto mt-3 max-w-xl text-muted-foreground">Drop OmniMemory into any LLM stack with a single SDK call.</p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <a href="/register">
+            <a href={ROUTES.REGISTER || "/register"}>
               <Button variant="hero" size="xl" className="rounded-full">Get started free</Button>
             </a>
-            <a href="/pricing">
+            <a href={ROUTES.PRICING || "/pricing"}>
               <Button variant="glass" size="xl" className="rounded-full">View pricing</Button>
             </a>
           </div>
@@ -132,6 +186,8 @@ export default function Index() {
           </div>
         </div>
       </section>
+
+      <Footer />
     </MarketingShell>
   );
 }
