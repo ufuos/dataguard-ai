@@ -12,6 +12,7 @@ from .views import (
     ChatSessionListCreateView,
     ChatSessionDetailView,
     ChatMessageCreateView,
+    QwenAgentChatView,  # Added here
     MemoryView,
     DocumentListCreateView,
     DocumentDetailView,
@@ -43,6 +44,7 @@ urlpatterns = [
     path('chats/', ChatSessionListCreateView.as_view(), name='chat_list_create'),
     path('chats/<uuid:pk>/', ChatSessionDetailView.as_view(), name='chat_detail_destroy'),
     path('chats/<uuid:session_id>/messages/', ChatMessageCreateView.as_view(), name='chat_message_create'),
+    path('agent/chat/', QwenAgentChatView.as_view(), name='qwen-chat'),  # Added here
 
     # ==========================================
     # 4. MEMORY PERSISTENCE SYSTEM (`memoryApi.ts`)

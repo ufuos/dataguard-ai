@@ -128,6 +128,14 @@ export default {
         "scale-in": "scale-in 0.3s ease-out forwards",
         "spin-slow": "spin-slow 8s linear infinite",
       },
+      transitionDuration: {
+        "8s": "8000ms",
+        "10s": "10000ms",
+      },
+      animationDuration: {
+        "8s": "8000ms",
+        "10s": "10000ms",
+      },
       boxShadow: {
         gold: "0 4px 24px hsl(45 93% 47% / 0.25)",
         "gold-lg": "0 8px 40px hsl(45 93% 47% / 0.3)",

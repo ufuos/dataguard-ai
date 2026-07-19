@@ -1,4 +1,8 @@
-import { type ReactNode } from "react";
+import React, { type ReactNode } from "react";
+import { useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { logoutUser } from '../../state/userSlice';
+import { AppDispatch } from '../../state/store';
 import {
   LayoutDashboard,
   MessagesSquare,
@@ -9,6 +13,7 @@ import {
   BookOpen,
   Search,
   Bell,
+  LogOut,
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { ThemeToggle } from "@/components/brand/ThemeToggle";
@@ -38,6 +43,18 @@ interface AppShellProps {
 }
 
 export function AppShell({ children, title, currentPath = "/" }: AppShellProps) {
+  const navigate = useNavigate();
+  const dispatch = useDispatch<AppDispatch>();
+
+  const handleLogout = async () => {
+    try {
+      await dispatch(logoutUser()).unwrap();
+      navigate('/login');
+    } catch (error) {
+      console.error("Failed to log out:", error);
+    }
+  };
+
   return (
     <div className="relative min-h-screen font-sans antialiased text-foreground bg-background">
       <Aurora />
@@ -133,6 +150,15 @@ export function AppShell({ children, title, currentPath = "/" }: AppShellProps) 
               <Avatar className="h-9 w-9 ring-2 ring-primary/20 transition-all hover:ring-primary/40">
                 <AvatarFallback className="text-xs font-semibold">OM</AvatarFallback>
               </Avatar>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                onClick={handleLogout} 
+                className="rounded-full hover:bg-destructive/10 hover:text-destructive"
+                title="Log Out"
+              >
+                <LogOut className="h-4 w-4" />
+              </Button>
             </div>
           </header>
 

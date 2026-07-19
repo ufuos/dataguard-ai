@@ -2,7 +2,13 @@ import React, { useEffect, useState } from "react";
 import { MarketingShell } from "@/components/layout/MarketingShell";
 import * as LucideIcons from "lucide-react"; // Import all icons to map dynamically
 import { motion } from "framer-motion";
-import { fetchFeatures, ApiFeature } from "./featuresApi.ts"; // Import API utility
+import { api } from '../lib/api'; // Updated API import
+
+interface ApiFeature {
+  t: string;    // Title
+  d: string;    // Description
+  icon: string; // Lucide icon key
+}
 
 export default function Features() {
   const [features, setFeatures] = useState<ApiFeature[]>([]);
@@ -10,9 +16,16 @@ export default function Features() {
 
   useEffect(() => {
     async function loadFeatures() {
-      const data = await fetchFeatures();
-      setFeatures(data);
-      setIsLoading(false);
+      try {
+        // Assumes your central API client uses a standard .get() pattern 
+        // Adjust the endpoint string if your route structure differs!
+        const data = await api.get('/features');
+        setFeatures(data);
+      } catch (error) {
+        console.error("Error fetching features:", error);
+      } finally {
+        setIsLoading(false);
+      }
     }
     loadFeatures();
   }, []);

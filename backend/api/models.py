@@ -1,4 +1,3 @@
-
 # api/models.py
 from django.db import models
 from django.contrib.auth.models import User
@@ -97,6 +96,18 @@ class Document(models.Model):
     
     # Track document versioning or edit states
     is_archived = models.BooleanField(default=False)
+    
+    is_public = models.BooleanField(
+        default=False, 
+        help_text="Designates whether this document can be viewed by anyone."
+    )
+    
+    # --- FIXED: Added the missing tags field here ---
+    tags = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="A list of tags associated with this document (e.g., ['work', 'ai'])."
+    )
     
     created_by = models.ForeignKey(
         User, 

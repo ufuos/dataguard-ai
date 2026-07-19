@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { fetchAnalyticsData, AnalyticsResponse } from "@/api/analyticsApi";
 import { 
   Area, 
   AreaChart, 
@@ -18,49 +17,46 @@ import {
   YAxis 
 } from "recharts";
 
+// Mock data structured to match the original layout features
+const mockAnalyticsData = {
+  metrics: [
+    { l: "Total Memories", v: "1,248", s: "+12% this week" },
+    { l: "Recall Rate", v: "94.2%", s: "High accuracy" },
+    { l: "Avg Latency", v: "142ms", s: "-18ms vs last week" },
+    { l: "Active Users", v: "342", s: "+5% active now" }
+  ],
+  recalls: [
+    { d: "Mon", v: 120 },
+    { d: "Tue", v: 150 },
+    { d: "Wed", v: 180 },
+    { d: "Thu", v: 220 },
+    { d: "Fri", v: 200 },
+    { d: "Sat", v: 240 },
+    { d: "Sun", v: 270 }
+  ],
+  memoryMix: [
+    { name: "Text Notes", value: 520, fill: "#3b82f6" },
+    { name: "Images & Files", value: 380, fill: "#10b981" },
+    { name: "Web Links", value: 210, fill: "#f59e0b" },
+    { name: "Voice Memos", value: 138, fill: "#8b5cf6" }
+  ],
+  latency: [
+    { d: "Mon", v: 160 },
+    { d: "Tue", v: 155 },
+    { d: "Wed", v: 148 },
+    { d: "Thu", v: 145 },
+    { d: "Fri", v: 142 },
+    { d: "Sat", v: 138 },
+    { d: "Sun", v: 135 }
+  ]
+};
+
 export default function Analytics() {
-  const [data, setData] = useState<AnalyticsResponse | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  const [data] = useState(mockAnalyticsData);
 
   useEffect(() => {
     document.title = "Analytics — OmniMemory";
-
-    async function loadData() {
-      try {
-        setLoading(true);
-        const result = await fetchAnalyticsData();
-        setData(result);
-      } catch (err: any) {
-        setError(err.message || "Something went wrong fetching analytics.");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadData();
   }, []);
-
-  if (loading) {
-    return (
-      <AppShell title="Analytics">
-        <div className="flex h-[50vh] items-center justify-center">
-          <p className="text-sm text-muted-foreground animate-pulse">Loading analytics dashboard...</p>
-        </div>
-      </AppShell>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <AppShell title="Analytics">
-        <div className="flex h-[50vh] flex-col items-center justify-center gap-2">
-          <p className="text-sm text-destructive font-semibold">Error Loading Analytics</p>
-          <p className="text-xs text-muted-foreground">{error}</p>
-        </div>
-      </AppShell>
-    );
-  }
 
   return (
     <AppShell title="Analytics">

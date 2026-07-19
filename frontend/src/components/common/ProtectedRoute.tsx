@@ -1,6 +1,7 @@
 import React from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
-import { useStore } from '@/state/store';
+import { Navigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../state/store'; 
 import { ROUTES } from '@/utils/constants';
 import { PageLoader } from '@/components/ui/loader';
 
@@ -17,15 +18,15 @@ export const ProtectedRoute: React.FC<AuthRouteProps> = ({
   children, 
   redirectTo = ROUTES.LOGIN 
 }) => {
-  const location = useLocation();
-  const { isAuthenticated, isLoading } = useStore();
+  // Accessing auth state via Redux useSelector
+  const { isAuthenticated, isLoading } = useSelector((state: RootState) => state.auth);
 
   if (isLoading) {
     return <PageLoader text="Connecting to OmniMemory vault..." />;
   }
 
   if (!isAuthenticated) {
-    return <Navigate to={redirectTo} state={{ from: location }} replace />;
+    return <Navigate to={redirectTo} replace />;
   }
 
   return <>{children}</>;
@@ -39,7 +40,8 @@ export const PublicRoute: React.FC<AuthRouteProps> = ({
   children, 
   redirectTo = ROUTES.DASHBOARD 
 }) => {
-  const { isAuthenticated, isLoading } = useStore();
+  // Accessing auth state via Redux useSelector
+  const { isAuthenticated, isLoading } = useSelector((state: RootState) => state.auth);
 
   if (isLoading) {
     return <PageLoader text="Initializing memory bank..." />;

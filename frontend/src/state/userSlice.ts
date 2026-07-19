@@ -1,62 +1,62 @@
-/**
- * User State Slice
- * Manages user authentication and profile state
- */
+import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
+import { api, User } from '../lib/api';
 
-import { StateCreator } from 'zustand';
-import { User } from '@/api/auth.api';
-
-export interface UserSlice {
-  // State
+interface UserState {
   user: User | null;
   isAuthenticated: boolean;
-  isLoading: boolean;
+  loading: boolean;
   error: string | null;
-
-  // Actions
-  setUser: (user: User | null) => void;
-  setAuthenticated: (isAuthenticated: boolean) => void;
-  setLoading: (isLoading: boolean) => void;
-  setError: (error: string | null) => void;
-  login: (user: User) => void;
-  logout: () => void;
-  updateProfile: (updates: Partial<User>) => void;
 }
 
-export const createUserSlice: StateCreator<UserSlice> = (set) => ({
-  // Initial state
+const initialState: UserState = {
   user: null,
-  isAuthenticated: false,
-  isLoading: false,
+  isAuthenticated: !!localStorage.getItem('access_token'),
+  loading: false,
   error: null,
+};
 
-  // Actions
-  setUser: (user) => set({ user }),
-  
-  setAuthenticated: (isAuthenticated) => set({ isAuthenticated }),
-  
-  setLoading: (isLoading) => set({ isLoading }),
-  
-  setError: (error) => set({ error }),
-  
-  login: (user) =>
-    set({
-      user,
-      isAuthenticated: true,
-      isLoading: false,
-      error: null,
-    }),
-  
-  logout: () =>
-    set({
-      user: null,
-      isAuthenticated: false,
-      isLoading: false,
-      error: null,
-    }),
-  
-  updateProfile: (updates) =>
-    set((state) => ({
-      user: state.user ? { ...state.user, ...updates } : null,
-    })),
+export const loginUser = createAsyncThunk('user/login', async (payload: Record<string, any>, { rejectWithValue }) => {
+  try {
+    const data = await api.auth.login(payload);
+    localStorage.setItem('access_token', data.access);
+    localStorage.setItem('refresh_token', data.refresh);
+    return data.user;
+  } catch (err: any) {
+    return rejectWithValue(err.response?.data?.detail || 'Unauthorized');
+  }
 });
+
+export const logoutUser = createAsyncThunk('user/logout', async () => {
+  await api.auth.logout();
+});
+
+const userSlice = createSlice({
+  name: 'user',
+  initialState,
+  reducers: {
+    setUser: (state, action: PayloadAction<User | null>) => {
+      state.user = action.payload;
+      state.isAuthenticated = !!action.payload;
+    }
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(loginUser.pending, (state) => { state.loading = true; state.error = null; })
+      .addCase(loginUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.isAuthenticated = true;
+        state.user = action.payload;
+      })
+      .addCase(loginUser.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      })
+      .addCase(logoutUser.fulfilled, (state) => {
+        state.user = null;
+        state.isAuthenticated = false;
+      });
+  }
+});
+
+export const { setUser } = userSlice.actions;
+export default userSlice.reducer;

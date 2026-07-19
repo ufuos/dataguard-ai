@@ -1,120 +1,46 @@
-import React, { useEffect, useState } from "react";
-import { MarketingShell } from "@/components/layout/MarketingShell";
-import { Button } from "@/components/ui/button";
-import { Check, Loader2 } from "lucide-react";
-import { cn } from "@/lib/utils.ts";
-import { fetchPricingTiers, PricingTier } from "./pricingAPI";
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '@/lib/api';
 
 export default function Pricing() {
-  const [tiers, setTiers] = useState<PricingTier[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetchPricingTiers()
-      .then((data) => {
-        setTiers(data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError("Could not load pricing options. Please try again later.");
-        setLoading(false);
-      });
-  }, []);
+  const { data: plans, isLoading } = useQuery({ queryKey: ['pricing-plans'], queryFn: api.pricing.list });
 
   return (
-    <MarketingShell>
-      {/* Hero Section */}
-      <section className="mx-auto max-w-6xl px-6 pt-20 pb-12 text-center">
-        <h1 className="text-5xl font-bold tracking-tight text-white sm:text-6xl font-sans">
-          Pricing that{" "}
-          <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-            scales with recall.
-          </span>
-        </h1>
-        <p className="mx-auto mt-5 max-w-xl text-base text-zinc-400">
-          Pay for what your agents remember. Upgrade as your memory grows.
-        </p>
-      </section>
-
-      {/* Loading & Error States */}
-      {loading && (
-        <div className="flex flex-col items-center justify-center py-24 text-zinc-400 gap-3">
-          <Loader2 className="h-8 w-8 animate-spin text-purple-500" />
-          <p className="text-sm">Retrieving fresh rates...</p>
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-center items-center p-6">
+      <div className="max-w-4xl w-full space-y-8 text-center">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl text-slate-900 dark:text-white">Resource Allocation Matrix</h1>
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Scale memory bounds, processing clusters, and context token windows to match agent execution.</p>
         </div>
-      )}
 
-      {error && (
-        <div className="mx-auto max-w-md text-center py-24">
-          <p className="text-sm text-red-400 bg-red-950/20 border border-red-900/50 rounded-xl p-4">
-            {error}
-          </p>
-        </div>
-      )}
-
-      {/* Pricing Cards Grid */}
-      {!loading && !error && (
-        <section className="mx-auto grid max-w-6xl gap-6 px-6 pb-24 md:grid-cols-3">
-          {tiers.map((t) => (
-            <div
-              key={t.name}
-              className={cn(
-                "relative rounded-3xl p-8 transition-all duration-300",
-                t.featured
-                  ? "bg-zinc-900/80 backdrop-blur-xl border border-purple-500/40 shadow-[0_0_40px_rgba(139,92,246,0.15)] ring-1 ring-purple-500/30"
-                  : "bg-zinc-900/40 backdrop-blur-md border border-zinc-800 hover:border-zinc-700"
-              )}
-            >
-              {/* Featured Badge */}
-              {t.featured && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 px-4 py-1 text-xs font-semibold tracking-wide text-white uppercase shadow-md">
-                  Most popular
-                </span>
-              )}
-
-              {/* Tier Header */}
-              <h3 className="text-xl font-bold text-white">{t.name}</h3>
-              <p className="mt-2 text-sm text-zinc-400 min-h-[40px]">{t.desc}</p>
-              
-              {/* Pricing Details */}
-              <div className="mt-5 flex items-baseline gap-1">
-                <span className="text-4xl font-extrabold tracking-tight text-white">
-                  {t.price}
-                </span>
-                {t.price.startsWith("$") && t.price !== "$0" && (
-                  <span className="text-sm font-medium text-zinc-500">/mo</span>
-                )}
+        {isLoading ? (
+          <div className="text-center text-xs text-slate-400 animate-pulse">Retrieving pricing matrices...</div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+            {plans?.map((plan) => (
+              <div key={plan.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between shadow-sm relative overflow-hidden">
+                <div className="space-y-4">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white uppercase tracking-wider">{plan.name}</h3>
+                  <div className="flex items-baseline text-slate-900 dark:text-white">
+                    <span className="text-4xl font-extrabold tracking-tight">${plan.price}</span>
+                    <span className="ml-1 text-xs text-slate-400">/mo</span>
+                  </div>
+                  <ul className="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-4">
+                    {plan.features.map((feat, i) => (
+                      <li key={i} className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-2">
+                        <span className="text-indigo-600 font-bold">✓</span> {feat}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <button className="mt-6 w-full py-2 bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white font-medium text-xs rounded-lg shadow-sm transition-all text-center">
+                  Provision Allocation
+                </button>
               </div>
-
-              {/* CTA Action */}
-              <a href="/register" className="block mt-6">
-                <Button
-                  variant={t.featured ? "default" : "outline"}
-                  className={cn(
-                    "w-full rounded-xl py-6 font-medium shadow-sm transition-all",
-                    t.featured 
-                      ? "bg-purple-600 hover:bg-purple-500 text-white border-none" 
-                      : "border-zinc-700 hover:bg-zinc-800 text-zinc-200"
-                  )}
-                >
-                  {t.cta}
-                </Button>
-              </a>
-
-              {/* Features List */}
-              <ul className="mt-8 space-y-3.5 text-sm border-t border-zinc-800/80 pt-6">
-                {t.features.map((f) => (
-                  <li key={f} className="flex items-start gap-3 text-zinc-300">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </section>
-      )}
-    </MarketingShell>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

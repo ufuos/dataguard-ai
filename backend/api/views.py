@@ -2,6 +2,7 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, generics, permissions
+from rest_framework.permissions import AllowAny  # Configurable permission for Qwen Agent
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 from django.contrib.auth.models import User
@@ -15,6 +16,7 @@ from .serializers import (
     MessageSerializer, 
     DocumentSerializer
 )
+from .agent.graph import generate_agent_response  # Core Qwen agent logic import
 
 # ==========================================
 # 1. AUTH API (`authApi.ts` & Login/Logout)
@@ -100,6 +102,26 @@ class PricingView(APIView):
 # ==========================================
 # 4. CHAT AGENT API (`agentApi.ts`)
 # ==========================================
+
+class QwenAgentChatView(APIView):
+    """
+    Direct endpoint to interact with the Qwen Agent graph.
+    """
+    permission_classes = [AllowAny]  # Update based on your auth preferences
+
+    def post(self, request):
+        user_message = request.data.get("message")
+        if not user_message:
+            return Response({"error": "Message is required"}, status=status.HTTP_400_BAD_REQUEST)
+            
+        try:
+            # Generate response from Qwen
+            ai_response = generate_agent_response(user_message)
+            return Response({"response": ai_response}, status=status.HTTP_200_OK)
+        except Exception as e:
+            return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
 class ChatSessionListCreateView(generics.ListCreateAPIView):
     """
     Lists only the authenticated user's chat sessions, or creates a new one.
@@ -108,7 +130,7 @@ class ChatSessionListCreateView(generics.ListCreateAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return ChatSession.objects.filter(user=self.request.user).order_back("-created_at") # Assuming created_at exists
+        return ChatSession.objects.filter(user=self.request.user).order_by("-created_at")
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
@@ -150,7 +172,6 @@ class ChatMessageCreateView(APIView):
             context = {}
 
         # 3. MOCK AI AGENT REPLY
-        # Real-world tip: Pull context elements out of 'context' to feed your LLM prompt
         agent_reply_text = f"I received: '{user_message_text}'. Based on your profile context, how else can I help?"
         agent_msg = Message.objects.create(session=session, sender="agent", content=agent_reply_text)
 

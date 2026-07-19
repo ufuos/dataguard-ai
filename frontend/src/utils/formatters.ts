@@ -4,13 +4,13 @@
  * search latency, and high-frequency memory ingestion data.
  */
 
-import { MEMORY_LOCALE, DEFAULT_TIMEZONE } from './constants';
+import { DEFAULT_LOCALE, DEFAULT_TIMEZONE } from './constants';
 
 /**
  * Format token counts into readable metrics (e.g., "12.5k tokens")
  */
 export const formatTokenCount = (tokens: number): string => {
-  return `${new Intl.NumberFormat(MEMORY_LOCALE, {
+  return `${new Intl.NumberFormat(DEFAULT_LOCALE, {
     notation: 'compact',
     compactDisplay: 'short',
     maximumFractionDigits: 1,
@@ -62,7 +62,7 @@ export const formatRelativeMemoryAge = (date: Date | string | number): string =>
   if (diffHours < 24) return `${diffHours}h ago`;
   if (diffDays < 7) return `${diffDays}d ago`;
 
-  return new Intl.DateTimeFormat(MEMORY_LOCALE, {
+  return new Intl.DateTimeFormat(DEFAULT_LOCALE, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -108,5 +108,5 @@ export const formatMemoryTimestamp = (
     ...(includeTime && { hour: 'numeric', minute: '2-digit', second: '2-digit' }),
   };
   
-  return new Intl.DateTimeFormat(MEMORY_LOCALE, options).format(new Date(date));
+  return new Intl.DateTimeFormat(DEFAULT_LOCALE, options).format(new Date(date));
 };

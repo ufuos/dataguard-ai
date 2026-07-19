@@ -1,11 +1,13 @@
+version: '3.8'
+
 services:
   web:
-    build: .
-    command: python manage.py runserver 0.0.0.0:8000
-    volumes:
-      - .:/app
+    build: ./backend
+    container_name: omnimemory_backend
     ports:
       - "8000:8000"
     environment:
-      - DEBUG=1
-      - SECRET_KEY=your_development_secret_key_here
+      - DEBUG=False
+      - DJANGO_SETTINGS_MODULE=omnimemory_project.settings
+      - SERVER_IP=47.237.143.106
+    restart: always
