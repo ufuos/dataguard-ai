@@ -15,20 +15,29 @@ services:
     restart: always
 
   backend:
-    build: ./omnimemory-backend
-    container_name: omnimemory_django_backend
-    volumes:
-      - ./omnimemory-backend:/app
-    ports:
-      - "8000:8000"
-    env_file:
-      - ./omnimemory-backend/.env
-    depends_on:
-      - db
-    restart: always
+  build: ./backend
+  container_name: omnimemory_django_backend
+  volumes:
+    - ./backend:/app
+  ports:
+    - "8000:8000"
+  env_file:
+    - ./backend/.env
+  depends_on:
+    - db
+  restart: always
+
+frontend:
+  build: ./frontend
+  container_name: omnimemory_react_frontend
+  ports:
+    - "3000:80"
+  depends_on:
+    - backend
+  restart: always
 
   frontend:
-    build: ./omnimemory-frontend
+    build: ./frontend
     container_name: omnimemory_react_frontend
     ports:
       - "3000:80"

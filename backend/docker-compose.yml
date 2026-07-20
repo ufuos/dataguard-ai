@@ -1,13 +1,49 @@
 version: '3.8'
 
 services:
-  web:
-    build: ./backend
-    container_name: omnimemory_backend
-    ports:
-      - "8000:8000"
+  db:
+    image: postgres:16-alpine
+    container_name: omnimemory_postgres_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     environment:
-      - DEBUG=False
-      - DJANGO_SETTINGS_MODULE=omnimemory_project.settings
-      - SERVER_IP=47.237.143.106
+      POSTGRES_DB: omnimemory
+      POSTGRES_USER: omnimemoryadmin
+      POSTGRES_PASSWORD: "000000"
+    ports:
+      - "5432:5432"
     restart: always
+
+  backend:
+  build: ./backend
+  container_name: omnimemory_django_backend
+  volumes:
+    - ./backend:/app
+  ports:
+    - "8000:8000"
+  env_file:
+    - ./backend/.env
+  depends_on:
+    - db
+  restart: always
+
+frontend:
+  build: ./frontend
+  container_name: omnimemory_react_frontend
+  ports:
+    - "3000:80"
+  depends_on:
+    - backend
+  restart: always
+
+  frontend:
+    build: ./frontend
+    container_name: omnimemory_react_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: always
+
+volumes:
+  postgres_data:
