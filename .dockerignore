@@ -1,0 +1,23 @@
+# Version control
+.git
+.gitignore
+
+# Environment & documentation
+.env
+.env.*
+README.md
+render.yaml
+
+# Local build dependencies
+node_modules
+frontend/node_modules
+__pycache__
+*.pyc
+.venv
+venv
+
+# Operating System files
+.DS_Store
+Thumbs.db
+.vscode
+.idea

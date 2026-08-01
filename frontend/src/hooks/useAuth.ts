@@ -1,199 +1,174 @@
-/**
- * useAuth Hook
- * Authentication management hook with login, logout, and session handling
- * Customized for OmniMemory AI
- */
+import { useCallback, useEffect } from 'react';
+import { useAuthStore, User } from '../state/authStore';
 
-import { useCallback } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
-import { useStore } from '@/state/store';
-import {
-  login as loginApi,
-  register as registerApi,
-  logout as logoutApi,
-  getCurrentUser,
-  LoginCredentials,
-  RegisterData,
-  User,
-} from '@/api/auth.api';
-import { authStorage } from '@/utils/helpers';
-import { ROUTES } from '@/utils/constants';
-import { toast } from '@/hooks/use-toast';
+// ✅ Correct import
+import useAuthMutations, {
+  useCurrentUserQuery,
+} from '../queries/useAuthMutations';
 
-// Query keys
-export const authKeys = {
-  user: ['auth', 'user'] as const,
-};
+export interface UseAuthReturn {
+  user: User | null;
+  accessToken: string | null;
+  refreshToken: string | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  isInitialLoading: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  register: (
+    data: Parameters<
+      ReturnType<typeof useAuthMutations>['registerMutation']['mutateAsync']
+    >[0]
+  ) => Promise<void>;
+  logout: () => Promise<void>;
+  hasRole: (role: string | string[]) => boolean;
+  refetchUser: () => void;
+}
 
-/**
- * Main authentication hook
- * Provides login, logout, register functions and auth state
- */
-export const useAuth = () => {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  
+export const useAuth = (): UseAuthReturn => {
   const {
     user,
+    accessToken,
+    refreshToken,
     isAuthenticated,
-    isLoading,
-    error,
-    login: setLogin,
-    logout: setLogout,
-    setLoading,
-    setError,
-  } = useStore();
+    isInitialized,
+    setAuth,
+    setUser,
+    logout: clearAuthState,
+    setInitialized,
+  } = useAuthStore();
 
-  // Query for current user (validates existing session)
-  const userQuery = useQuery<User, Error>({
-    queryKey: authKeys.user,
-    queryFn: getCurrentUser,
-    enabled: isAuthenticated && !user,
-    retry: false,
-    staleTime: 5 * 60 * 1000,
-  });
+  // ✅ Get all mutations from the default hook safely
+  const authMutations = useAuthMutations();
+  const loginMutation = authMutations?.loginMutation;
+  const registerMutation = authMutations?.registerMutation;
+  const logoutMutation = authMutations?.logoutMutation;
 
-  // Login mutation
-  const loginMutation = useMutation({
-    mutationFn: loginApi,
-    onMutate: () => {
-      setLoading(true);
-      setError(null);
-    },
-    onSuccess: (data) => {
-      // Store tokens
-      authStorage.setToken(data.tokens.accessToken);
-      authStorage.setRefreshToken(data.tokens.refreshToken);
-      authStorage.setUser(data.user);
-      
-      // Update store
-      setLogin(data.user);
-      
-      // Update query cache
-      queryClient.setQueryData(authKeys.user, data.user);
-      
-      toast({
-        title: 'Welcome back!',
-        description: `Logged in as ${data.user.name}. Your OmniMemory is synchronized.`,
-      });
-      
-      navigate(ROUTES.DASHBOARD);
-    },
-    onError: (error: Error) => {
-      setError(error.message);
-      setLoading(false);
-      toast({
-        title: 'Login failed',
-        description: error.message,
-        variant: 'destructive',
-      });
-    },
-  });
+  // Query current user profile if we have an access token but user state isn't populated
+  const userQuery = useCurrentUserQuery(!!accessToken && !user);
+  const currentUserData = userQuery?.data;
+  const isUserFetching = userQuery?.isPending ?? userQuery?.isLoading ?? false;
+  const refetchUser = userQuery?.refetch ?? (() => {});
+  const isError = userQuery?.isError ?? false;
 
-  // Register mutation
-  const registerMutation = useMutation({
-    mutationFn: registerApi,
-    onMutate: () => {
-      setLoading(true);
-      setError(null);
-    },
-    onSuccess: (data) => {
-      // Store tokens
-      authStorage.setToken(data.tokens.accessToken);
-      authStorage.setRefreshToken(data.tokens.refreshToken);
-      authStorage.setUser(data.user);
-      
-      // Update store
-      setLogin(data.user);
-      
-      toast({
-        title: 'Account created!',
-        description: 'Welcome to OmniMemory AI. Let’s start capture your ideas.',
-      });
-      
-      navigate(ROUTES.DASHBOARD);
-    },
-    onError: (error: Error) => {
-      setError(error.message);
-      setLoading(false);
-      toast({
-        title: 'Registration failed',
-        description: error.message,
-        variant: 'destructive',
-      });
-    },
-  });
-
-  // Logout mutation
-  const logoutMutation = useMutation({
-    mutationFn: logoutApi,
-    onMutate: () => {
-      // Optimistically clear auth state
-      authStorage.clearAuth();
-      setLogout();
-      queryClient.clear();
-    },
-    onSettled: () => {
-      navigate(ROUTES.LOGIN);
-      toast({
-        title: 'Session closed',
-        description: 'Your memory cache has been safely locked. See you soon!',
-      });
-    },
-  });
-
-  // Login handler
-  const login = useCallback(
-    (credentials: LoginCredentials) => {
-      loginMutation.mutate(credentials);
-    },
-    [loginMutation]
-  );
-
-  // Register handler
-  const register = useCallback(
-    (data: RegisterData) => {
-      registerMutation.mutate(data);
-    },
-    [registerMutation]
-  );
-
-  // Logout handler
-  const logout = useCallback(() => {
-    logoutMutation.mutate();
-  }, [logoutMutation]);
-
-  // Check if there's a valid session on mount
-  const checkAuth = useCallback(() => {
-    const token = authStorage.getToken();
-    const storedUser = authStorage.getUser<User>();
-    
-    if (token && storedUser) {
-      setLogin(storedUser);
-      return true;
+  // Sync current user query result into global Zustand store
+  useEffect(() => {
+    if (currentUserData) {
+      setUser(currentUserData);
+      setInitialized?.(true);
+    } else if (isError) {
+      clearAuthState();
+      setInitialized?.(true);
+    } else if (!accessToken) {
+      setInitialized?.(true);
     }
-    return false;
-  }, [setLogin]);
+  }, [
+    currentUserData,
+    isError,
+    accessToken,
+    setUser,
+    clearAuthState,
+    setInitialized,
+  ]);
+
+  /**
+   * Logs user in with credentials, stores JWT tokens, and initializes session state.
+   */
+  const login = useCallback(
+    async (email: string, password: string) => {
+      if (!loginMutation?.mutateAsync) {
+        throw new Error('loginMutation is not defined');
+      }
+
+      const response = await loginMutation.mutateAsync({
+        email,
+        password,
+      });
+
+      setAuth({
+        user: response.user,
+        accessToken: response.access,
+        refreshToken: response.refresh,
+      });
+    },
+    [loginMutation, setAuth]
+  );
+
+  /**
+   * Registers a new account and sets session state.
+   */
+  const register = useCallback(
+    async (
+      data: Parameters<NonNullable<typeof registerMutation>['mutateAsync']>[0]
+    ) => {
+      if (!registerMutation?.mutateAsync) {
+        throw new Error('registerMutation is not defined');
+      }
+
+      const response = await registerMutation.mutateAsync(data);
+
+      setAuth({
+        user: response.user,
+        accessToken: response.access,
+        refreshToken: response.refresh,
+      });
+    },
+    [registerMutation, setAuth]
+  );
+
+  /**
+   * Invalidates session on backend and purges local auth store.
+   */
+  const logout = useCallback(async () => {
+    try {
+      if (refreshToken && logoutMutation?.mutateAsync) {
+        await logoutMutation.mutateAsync({
+          refresh: refreshToken,
+        });
+      }
+    } catch (err) {
+      console.warn(
+        'Logout API error, clearing local session state regardless:',
+        err
+      );
+    } finally {
+      clearAuthState();
+    }
+  }, [refreshToken, logoutMutation, clearAuthState]);
+
+  /**
+   * Utility to check if current user matches given role(s).
+   */
+  const hasRole = useCallback(
+    (role: string | string[]): boolean => {
+      if (!user) return false;
+
+      const targetRoles = Array.isArray(role) ? role : [role];
+
+      return targetRoles.includes(user.role);
+    },
+    [user]
+  );
+
+  // Safe checks supporting React Query v4 (isLoading) and v5 (isPending) with optional chaining
+  const isLoginLoading = Boolean(loginMutation?.isPending ?? loginMutation?.isLoading ?? false);
+  const isRegisterLoading = Boolean(registerMutation?.isPending ?? registerMutation?.isLoading ?? false);
+  const isLogoutLoading = Boolean(logoutMutation?.isPending ?? logoutMutation?.isLoading ?? false);
 
   return {
-    // State
-    user: user || userQuery.data,
+    user,
+    accessToken,
+    refreshToken,
     isAuthenticated,
-    isLoading: isLoading || loginMutation.isPending || registerMutation.isPending,
-    error,
-    
-    // Actions
+    isLoading:
+      isLoginLoading ||
+      isRegisterLoading ||
+      isLogoutLoading ||
+      Boolean(isUserFetching),
+    isInitialLoading: !isInitialized,
     login,
     register,
     logout,
-    checkAuth,
-    
-    // Mutation states for UI feedback
-    isLoginPending: loginMutation.isPending,
-    isRegisterPending: registerMutation.isPending,
-    isLogoutPending: logoutMutation.isPending,
+    hasRole,
+    refetchUser,
   };
 };
-
-export default useAuth;

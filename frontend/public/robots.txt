@@ -1,14 +1,23 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
+# DataGuard AI - Autonomous Data Incident Management & Lineage Healing
+# Robots.txt configuration
 
 User-agent: *
+
+# Allow crawling of public landing and authentication pages
 Allow: /
+Allow: /login
+Allow: /register
+
+# Disallow indexing of private dashboard and operational pages
+Disallow: /dashboard
+Disallow: /incidents/
+Disallow: /run-agent
+Disallow: /admin/
+
+# Disallow indexing of internal API proxies and schemas
+Disallow: /api/
+Disallow: /api/schema/
+Disallow: /api/docs/
+
+# Sitemap location
+Sitemap: https://dataguard.ai/sitemap.xml

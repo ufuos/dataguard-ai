@@ -1,112 +1,239 @@
-/**
- * Formatting utilities for Omnimemory-AI
- * Functions for formatting context token usage, semantic scores, relative memory age,
- * search latency, and high-frequency memory ingestion data.
- */
-
-import { DEFAULT_LOCALE, DEFAULT_TIMEZONE } from './constants';
+import { format, formatDistanceToNow, parseISO, isValid } from 'date-fns';
 
 /**
- * Format token counts into readable metrics (e.g., "12.5k tokens")
+ * Formats ISO date strings into human-readable relative time.
+ * Example: "5 minutes ago"
  */
-export const formatTokenCount = (tokens: number): string => {
-  return `${new Intl.NumberFormat(DEFAULT_LOCALE, {
-    notation: 'compact',
-    compactDisplay: 'short',
-    maximumFractionDigits: 1,
-  }).format(tokens).toLowerCase()} tokens`;
+export const formatRelativeTime = (isoString?: string | null): string => {
+  if (!isoString) return 'N/A';
+
+  try {
+    const date = parseISO(isoString);
+
+    if (!isValid(date)) return 'Invalid Date';
+
+    return formatDistanceToNow(date, { addSuffix: true });
+  } catch {
+    return 'Invalid Date';
+  }
 };
 
 /**
- * Format confidence, cosine similarity, or semantic relevance scores into percentages
+ * Formats ISO date strings into readable timestamps.
+ * Example: "Jul 30, 2026 • 09:15 AM"
  */
-export const formatSemanticScore = (
-  score: number, 
-  includeSign: boolean = false
+export const formatDateTime = (isoString?: string |null): string => {
+  if (!isoString) return 'N/A';
+
+  try {
+    const date = parseISO(isoString);
+
+    if (!isValid(date)) return 'Invalid Date';
+
+    return format(date, 'MMM d, yyyy • hh:mm a');
+  } catch {
+    return 'Invalid Date';
+  }
+};
+
+/**
+ * Extracts platform and dataset name from a DataHub Dataset URN.
+ *
+ * Example:
+ * urn:li:dataset:(urn:li:dataPlatform:snowflake,prod.orders,PROD)
+ *
+ * =>
+ * {
+ *   platform: "Snowflake",
+ *   datasetName: "prod.orders"
+ * }
+ */
+export const parseDataHubUrn = (
+  urn?: string | null
+): { platform: string; datasetName: string } => {
+  if (!urn)
+    return {
+      platform: 'Unknown',
+      datasetName: 'Unknown Dataset',
+    };
+
+  try {
+    const match = urn.match(
+      /^urn:li:dataset:\(urn:li:dataPlatform:([^,]+),([^,]+),/i
+    );
+
+    if (!match)
+      throw new Error('Invalid DataHub URN');
+
+    const [, rawPlatform, rawDataset] = match;
+
+    return {
+      platform:
+        rawPlatform.charAt(0).toUpperCase() +
+        rawPlatform.slice(1).toLowerCase(),
+      datasetName: rawDataset,
+    };
+  } catch {
+    return {
+      platform: 'DataHub',
+      datasetName: urn,
+    };
+  }
+};
+
+/**
+ * Truncates SQL queries for preview cards.
+ */
+export const truncateSql = (
+  sql?: string | null,
+  maxLength = 120
 ): string => {
-  // Assuming raw scores are between -1.0 and 1.0 (like cosine similarity)
-  const percentage = score * 100;
-  const sign = includeSign && percentage >= 0 ? '+' : '';
-  return `${sign}${percentage.toFixed(1)}% match`;
+  if (!sql) return '-- No SQL generated yet';
+
+  const cleaned = sql.replace(/\s+/g, ' ').trim();
+
+  return cleaned.length > maxLength
+    ? `${cleaned.slice(0, maxLength)}...`
+    : cleaned;
 };
 
 /**
- * Format model latency or memory retrieval duration with microsecond precision if needed
+ * Status badge styling.
  */
-export const formatExecutionTime = (ms: number): string => {
-  if (ms < 1) {
-    return `${(ms * 1000).toFixed(0)}µs`; // Microseconds for fast cache hits
+export const getStatusBadgeStyles = (
+  status?: string
+): {
+  bg: string;
+  text: string;
+  border: string;
+  label: string;
+} => {
+  const normalized = status?.trim().toUpperCase();
+
+  switch (normalized) {
+    case 'OPEN':
+    case 'DETECTED':
+      return {
+        bg: 'bg-amber-500/10',
+        text: 'text-amber-400',
+        border: 'border-amber-500/20',
+        label: 'Detected',
+      };
+
+    case 'ANALYZING':
+    case 'IN_PROGRESS':
+      return {
+        bg: 'bg-cyan-500/10',
+        text: 'text-cyan-400',
+        border: 'border-cyan-500/20',
+        label: 'Analyzing Lineage',
+      };
+
+    case 'AWAITING_APPROVAL':
+    case 'HITL_REVIEW':
+      return {
+        bg: 'bg-purple-500/10',
+        text: 'text-purple-400',
+        border: 'border-purple-500/20',
+        label: 'Awaiting HITL Approval',
+      };
+
+    case 'RESOLVED':
+    case 'APPROVED':
+      return {
+        bg: 'bg-emerald-500/10',
+        text: 'text-emerald-400',
+        border: 'border-emerald-500/20',
+        label: 'Resolved',
+      };
+
+    case 'FAILED':
+    case 'REJECTED':
+      return {
+        bg: 'bg-rose-500/10',
+        text: 'text-rose-400',
+        border: 'border-rose-500/20',
+        label: 'Failed',
+      };
+
+    default:
+      return {
+        bg: 'bg-slate-500/10',
+        text: 'text-slate-400',
+        border: 'border-slate-500/20',
+        label: status ?? 'Unknown',
+      };
   }
-  if (ms < 1000) {
-    return `${ms.toFixed(0)}ms`;
+};
+
+/**
+ * Severity badge styling.
+ */
+export const getSeverityBadgeStyles = (
+  severity?: string
+): {
+  bg: string;
+  text: string;
+  border: string;
+} => {
+  const normalized = severity?.trim().toUpperCase();
+
+  switch (normalized) {
+    case 'CRITICAL':
+    case 'P0':
+      return {
+        bg: 'bg-rose-500/10',
+        text: 'text-rose-400',
+        border: 'border-rose-500/30',
+      };
+
+    case 'HIGH':
+    case 'P1':
+      return {
+        bg: 'bg-orange-500/10',
+        text: 'text-orange-400',
+        border: 'border-orange-500/30',
+      };
+
+    case 'MEDIUM':
+    case 'P2':
+      return {
+        bg: 'bg-amber-500/10',
+        text: 'text-amber-400',
+        border: 'border-amber-500/30',
+      };
+
+    case 'LOW':
+    case 'P3':
+      return {
+        bg: 'bg-slate-500/10',
+        text: 'text-slate-400',
+        border: 'border-slate-500/30',
+      };
+
+    default:
+      return {
+        bg: 'bg-slate-500/10',
+        text: 'text-slate-400',
+        border: 'border-slate-500/30',
+      };
   }
-  return `${(ms / 1000).toFixed(2)}s`;
 };
 
 /**
- * Format date relative to memory consolidation stages (e.g., "just now", "3 days ago")
- * Crucial for long-term vs short-term memory decay calculations.
+ * Converts LangGraph node IDs into display names.
  */
-export const formatRelativeMemoryAge = (date: Date | string | number): string => {
-  const now = new Date();
-  const target = new Date(date);
-  const diffMs = now.getTime() - target.getTime();
-  const diffSecs = Math.floor(diffMs / 1000);
-  const diffMins = Math.floor(diffSecs / 60);
-  const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
-
-  if (diffSecs < 10) return 'in working memory';
-  if (diffSecs < 60) return 'just now';
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 7) return `${diffDays}d ago`;
-
-  return new Intl.DateTimeFormat(DEFAULT_LOCALE, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  }).format(target);
+const NODE_NAMES: Record<string, string> = {
+  read_context: '1. DataHub Context Extraction',
+  generate_fix: '2. LLM Remediation Synthesis',
+  write_back: '3. DataHub Metadata Writeback',
 };
 
-/**
- * Format memory payload or vector embedding payload sizes
- */
-export const formatMemoryPayloadSize = (bytes: number): string => {
-  const units = ['B', 'KB', 'MB', 'GB'];
-  let unitIndex = 0;
-  let size = bytes;
-
-  while (size >= 1024 && unitIndex < units.length - 1) {
-    size /= 1024;
-    unitIndex++;
-  }
-
-  return `${size.toFixed(1)} ${units[unitIndex]}`;
-};
-
-/**
- * Truncate long context strings or system prompt blocks for logs and clean console displays
- */
-export const truncateContext = (text: string, maxLength: number = 60): string => {
-  if (text.length <= maxLength) return text;
-  return `${text.slice(0, maxLength)}... [truncated]`;
-};
-
-/**
- * Standardize absolute timestamps for memory metadata sheets
- */
-export const formatMemoryTimestamp = (
-  date: Date | string | number,
-  includeTime: boolean = true
-): string => {
-  const options: Intl.DateTimeFormatOptions = {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    timeZone: DEFAULT_TIMEZONE,
-    ...(includeTime && { hour: 'numeric', minute: '2-digit', second: '2-digit' }),
-  };
-  
-  return new Intl.DateTimeFormat(DEFAULT_LOCALE, options).format(new Date(date));
+export const formatNodeName = (nodeName: string): string => {
+  return (
+    NODE_NAMES[nodeName] ??
+    nodeName
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (c) => c.toUpperCase())
+  );
 };

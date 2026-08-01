@@ -1,0 +1,65 @@
+<svg width="800" height="800" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Background Gradient -->
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Upstream to Core Lineage Gradient -->
+    <linearGradient id="lineageGradient1" x1="4" y1="6" x2="12" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+
+    <!-- Core to Downstream Lineage Gradient -->
+    <linearGradient id="lineageGradient2" x1="12" y1="12" x2="20" y2="6" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+
+    <!-- Incident / Agent Remediated Lineage Gradient -->
+    <linearGradient id="remediationGradient" x1="12" y1="12" x2="16" y2="19" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+
+    <!-- Glow Filter for Nodes -->
+    <filter id="nodeGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="0.8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Ambient Glow Background -->
+  <circle cx="12" cy="12" r="10" fill="url(#bgGlow)" />
+
+  <!-- Lineage Connectors (Edges) -->
+  <!-- Upstream Edge 1 -->
+  <path d="M5.5 7.5L10.5 10.5" stroke="url(#lineageGradient1)" stroke-width="1.75" stroke-linecap="round"/>
+  <!-- Upstream Edge 2 -->
+  <path d="M5.5 16.5L10.5 13.5" stroke="#3B82F6" stroke-width="1.75" stroke-linecap="round" stroke-dasharray="0.8 1.5"/>
+  <!-- Downstream Edge 1 -->
+  <path d="M13.5 10.5L18.5 7.5" stroke="url(#lineageGradient2)" stroke-width="1.75" stroke-linecap="round"/>
+  <!-- Downstream Edge 2 (Agent Healed Path) -->
+  <path d="M13.5 13.5L15.5 17.5" stroke="url(#remediationGradient)" stroke-width="1.75" stroke-linecap="round"/>
+
+  <!-- Data Hub Lineage Nodes -->
+  
+  <!-- Upstream Source Node 1 (Top-Left) -->
+  <circle cx="4.5" cy="6.5" r="2" fill="#0F172A" stroke="#3B82F6" stroke-width="1.5" filter="url(#nodeGlow)"/>
+  
+  <!-- Upstream Source Node 2 (Bottom-Left) -->
+  <circle cx="4.5" cy="17.5" r="2" fill="#0F172A" stroke="#64748B" stroke-width="1.5"/>
+
+  <!-- Downstream Destination Node 1 (Top-Right) -->
+  <circle cx="19.5" cy="6.5" r="2" fill="#0F172A" stroke="#10B981" stroke-width="1.5" filter="url(#nodeGlow)"/>
+
+  <!-- Agent Execution / Remediated Node (Bottom-Right) -->
+  <circle cx="16.5" cy="18.5" r="2" fill="#0F172A" stroke="#A855F7" stroke-width="1.5" filter="url(#nodeGlow)"/>
+  <circle cx="16.5" cy="18.5" r="0.75" fill="#A855F7"/>
+
+  <!-- Central Target Node (DataGuard Core Dataset) -->
+  <circle cx="12" cy="12" r="2.75" fill="#06B6D4" stroke="#67E8F9" stroke-width="1.5" filter="url(#nodeGlow)"/>
+  <circle cx="12" cy="12" r="1" fill="#FFFFFF"/>
+</svg>

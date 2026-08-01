@@ -1,146 +1,59 @@
-# OmniMemory-AI
+# DataGuard AI — Autonomous Data Incident & Lineage Healer 🛡️⚡
 
-[![Global Qwen Alibaba Cloud Hackathon](https://img.shields.io/badge/Hackathon-Alibaba%20Cloud%20Global%20Qwen-orange?style=for-the-badge)](https://www.alibabacloud.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Track 1: Agents That Do Real Work](https://img.shields.io/badge/Hackathon-Track_1-violet.svg)](#challenge-alignment)
+[![Stack: Django | LangGraph | DataHub | React](https://img.shields.io/badge/Backend-Django_6.0_--_DRF_--_PostgreSQL-cyan.svg)](#tech-stack)
 
-OmniMemory-AI is an advanced, context-aware AI agent designed to act as a seamless external brain. Powered by **Alibaba Cloud's Qwen models** and built with a robust multi-agent architecture via **LanGraph**, it captures, categorizes, and retrieves cross-application knowledge in real time. The project features a high-performance **Django** backend, a sleek **React** frontend, and streaming capabilities driven by the **Vercel AI SDK**.
-
-Submitted for the **Global Qwen Alibaba Cloud Hackathon**.
-
----
-
-## 🚀 Key Features
-
-* **Long-Term Memory Consolidation:** Uses LanGraph to autonomously summarize, categorize, and store user interactions into semantic and relational databases.
-* **Dynamic Multi-Agent Workflows:** Implements a Router-Refiner-Executor pattern where specialized sub-agents handle specific cognitive tasks.
-* **Real-Time Streaming UI:** Powered by the Vercel AI SDK to deliver ultra-low latency, token-by-token rendering for complex reasoning chains.
-* **Hybrid Vector Search:** Combines keyword search with Qwen-driven text embeddings via Django-pgvector for hyper-accurate memory retrieval.
-* **Alibaba Cloud Ecosystem Native:** Optimized to run on Alibaba Cloud infrastructure utilizing Qwen LLM APIs for high-throughput inference.
+> **DataGuard AI** is an autonomous AI agent system designed for **Track 1 (Agents That Do Real Work)** in *The Agent Hackathon*. It turns DataHub into an active operational hub by reading enterprise lineage, diagnosing schema drift and pipeline incidents, generating production SQL remediation scripts, and writing status back into DataHub with Human-in-the-Loop (HITL) governance.
 
 ---
 
-## 🏗️ Architecture Overview
+## 📌 Problem & Solution
 
-OmniMemory-AI splits cognitive processing and memory indexing across a decoupled infrastructure:
+Modern data ecosystems break quietly. When an upstream schema changes (e.g., dropping or renaming a column), downstream dbt models, Airflow DAGs, and ML feature stores fail without context. Engineers spend hours figuring out *what* broke, *who* owns it, and *how* to fix it.
 
-[ React Frontend (Vercel AI SDK Client) ]
-│ ▲
-│ │ SSE / REST
-▼ │
-[ Django Backend (API Gateway & Core Orchestration) ]
-│
-▼
-[ LanGraph Multi-Agent System ] ───► [ Qwen LLM via Alibaba Cloud ]
-│
-▼
-[ PostgreSQL + pgvector ]
-
-1.  **Frontend:** React UI captures user inputs and renders agent reasoning graphs and memories. It leverages Vercel AI SDK for managing chat states and streaming text hooks.
-2.  **Backend:** Django handles user authentication, session persistence, and acts as the secure wrapper around the LanGraph execution environment.
-3.  **Agent Core:** LanGraph manages stateful, multi-turn conversations and decides when to *write* to memory or *read* from past context using Qwen.
+### The DataGuard AI Workflow (Read ➔ Act ➔ Write Back):
+1. **Reads Context:** Queries DataHub via Python SDK to map upstream and downstream lineage, schema definitions, and dataset owners.
+2. **Takes Action:** Generates production-ready SQL migrations / view updates to heal broken pipelines without guessing column names.
+3. **Human-in-the-Loop Approval:** Pauses workflow and prompts Data Stewards for approval before altering production metadata.
+4. **Writes Back:** Upserts tags (`incident_resolved`), logs audit records, and updates metadata directly back in DataHub so engineers and other agents inherit full operational context.
 
 ---
 
-## 🛠️ Tech Stack
+## 🏗️ Architecture & Database Setup
 
-* **LLM Core:** Alibaba Cloud Qwen Series (Qwen-Max / Qwen-Plus)
-* **Agent Framework:** LanGraph (LangChain ecosystem)
-* **Frontend:** React.js, Tailwind CSS, Vercel AI SDK
-* **Backend:** Django, Django REST Framework (DRF)
-* **Database:** PostgreSQL (with `pgvector` for memory embeddings)
-* **Deployment Target:** Alibaba Cloud ECS / Container Service for Kubernetes (ACK)
-
+* **Database:** PostgreSQL (`database: dataguard`, `user: dataguardadmin`, `password: 000000`)
+* **API Engine:** Django REST Framework + SimpleJWT Authentication + Server-Sent Events (SSE) Streaming.
+* **Agent Engine:** LangGraph Multi-Node Execution Graph + DataHub Context SDK.
+* **API Documentation:** Interactive Swagger UI rendered via`drf-spectacular`.                                            ┌───────────────────────────────────────┐
+                   │        User / Alert Trigger           │
+                   └──────────────────┬────────────────────┘
+                                      │
+                                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐│                       Django REST API (PostgreSQL)                          ││            (JWT Auth, SSE Streamer, OpenAPI Docs & Audit Logs)               │└─────────────────────────────────┬───────────────────────────────────────────┘│▼┌─────────────────────────────────────────────────────────────────────────────┐│                          LangGraph Execution Engine                         ││  ┌────────────────────┐   ┌──────────────────────┐   ┌───────────────────┐  ││  │ Node 1: Read Context│──►│ Node 2: Generate Fix │──►│ Node 3: Write Back│  ││  └─────────┬──────────┘   └─────────┬────────────┘   └─────────┬─────────┘  │└────────────┼────────────────────────┼──────────────────────────┼────────────┘│                        │ HITL Steward Approval     │▼                        ▼                           ▼┌─────────────────────────────────────────────────────────────────────────────┐│                              DataHub Platform                               ││                         (MCP Server / Python SDK)                           │└─────────────────────────────────────────────────────────────────────────────┘
 ---
 
-## ⚙️ Getting Started
+## 🚀 Quick Start Instructions
 
 ### Prerequisites
-
 * Python 3.11+
-* Node.js 18+
-* PostgreSQL with `pgvector` extension installed
-* Alibaba Cloud Account & Qwen API Key
+* PostgreSQL running locally or in Docker.
+* OpenAI API Key (`OPENAI_API_KEY`).
 
-### Backend Setup (Django)
+### Step 1: Database Setup (PostgreSQL)
 
-1. Clone the repository and navigate to the backend directory:
-   ```bash
-   git clone [https://github.com/your-username/omnimemory-ai.git](https://github.com/your-username/omnimemory-ai.git)
-   cd omnimemory-ai/backend
-Create and activate a virtual environment:
-
-Bash
-python -m venv venv
+Create the required database and user in PostgreSQL:
+```sql
+CREATE DATABASE dataguard;
+CREATE USER dataguardadmin WITH PASSWORD '000000';
+GRANT ALL PRIVILEGES ON DATABASE dataguard TO dataguardadmin;
+Step 2: Backend SetupClone Repository & Set Environment Variables:Bashgit clone [https://github.com/your-username/dataguard-ai.git](https://github.com/your-username/dataguard-ai.git)
+cd dataguard-ai
+cp .env.example .env
+Install Dependencies:Bashpython -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
-Install dependencies:
-
-Bash
-pip install -r prerequisites.txt
-Configure your .env file:
-
-Code snippet
-DEBUG=True
-SECRET_KEY=your_django_secret_key
-DATABASE_URL=postgres://user:password@localhost:5432/omnimemory
-DASHSCOPE_API_KEY=your_alibaba_qwen_api_key
-Run migrations and start the server:
-
-Bash
-python manage.py migrate
-python manage.py runserver
-Frontend Setup (React)
-Navigate to the frontend directory:
-
-Bash
-cd ../frontend
-Install packages:
-
-Bash
-npm install
-Configure your .env.local file:
-
-Code snippet
-NEXT_PUBLIC_API_URL=http://localhost:8000/api
-Launch the development server:
-
-Bash
-npm run dev
-🧠 LanGraph & Qwen Integration
-OmniMemory-AI uses LanGraph to structure the agent's memory loop. When a query is received:
-
-Recall Phase: The agent queries pgvector using Qwen embeddings to fetch relevant historical context.
-
-Evaluation Phase: Qwen assesses if the current input contains new knowledge worth committing to long-term memory.
-
-Execution Phase: The Vercel AI SDK streams the generated response back to the client while background threads update the memory graph.
-
-Python
-# Example snippet of the LanGraph State Definition
-class AgentState(TypedDict):
-    messages: Annotated[Sequence[BaseMessage], operator.add]
-    memory_context: str
-    needs_update: bool
-🌍 Alibaba Cloud Hackathon Alignment
-This project is built explicitly to showcase the capabilities of the Qwen model family on Alibaba Cloud:
-
-Context Efficiency: Leverages Qwen’s expansive token context window to parse long-form multi-turn dialogues for memory extraction.
-
-Cost-Performance Optimization: Routes simpler memory classification tasks to Qwen-Plus while reserving complex logical synthesis for Qwen-Max.
-
-📄 License
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-👥 Acknowledgments
-Alibaba Cloud & the Qwen team for providing next-generation LLM infrastructure.
-
-The LangChain community for the powerful LanGraph primitives.
-
-Vercel for pushing the boundaries of AI UX with the AI SDK.
-
-
-***
-
-### 💡 Tips for Customization before you commit:
-1. **Prerequisites File:** Update `prerequisites.txt` to `requirements.txt` if that's what you named your Python dependencies file.
-2. **Next.js vs Plain React:** The config snippet uses `NEXT_PUBLIC_API_URL`. If you are using standard Vite/React instead of Next.js, change that environment variable to `VITE_API_URL`.
-3. **Add Screenshots:** Once your UI is polished, drop a couple of GIFs or screenshots under the **Key Features** or **Architecture Overview** section to instantly grab the judges' attention!
+pip install -r requirements.txt
+Apply Database Migrations & Create Superuser:Bashpython manage.py migrate
+python manage.py createsuperuser
+Run Server:Bashpython manage.py runserver 0.0.0.0:8000
+🌐 API Endpoints & Swagger DocumentationOnce the server is running, explore the interactive API endpoints at:Swagger UI: http://localhost:8000/api/docs/swagger/ReDoc UI: http://localhost:8000/api/docs/redoc/EndpointMethodPermissionDescription/api/auth/register/POSTAllowAnyRegister new Data Engineer or Steward/api/auth/login/POSTAllowAnyObtain JWT Access and Refresh tokens/api/agent/run/POSTIsAuthenticatedStream agent execution & lineage resolution/api/agent/approve/POSTIsAuthenticatedHuman-in-the-Loop Steward approval callback⚖️ LicenseDistributed under the Apache 2.0 License. See LICENSE for details.

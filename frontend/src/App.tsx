@@ -1,67 +1,117 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { ErrorBoundary } from "@/components/common/ErrorBoundary";
+import React from 'react';
+import { 
+  createBrowserRouter, 
+  RouterProvider, 
+  Navigate, 
+  Outlet 
+} from 'react-router-dom';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { Toaster } from 'sonner';
 
-// --- REDUX INTEGRATION IMPORTS ---
-import { Provider } from "react-redux";
-import { store } from "@/state/store"; // Adjust this path to where your store.ts is located
+import { queryClient } from './lib/react-query';
+import { AuthProvider } from './context/AuthContext.tsx'; // Adjust path if necessary
+import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { Navbar } from './components/common/Navbar';
+import { Sidebar } from './components/common/Sidebar';
 
-// Page Imports
-import Index from "./pages/Index";
-import Welcome from "./pages/Welcome";
-import Login from "./pages/Login";
-import { Register } from "./pages/Register";
-import Dashboard from "./pages/Dashboard";
-import MemoryPage from "./pages/memory";
-import Pricing from "./pages/pricing";
-import Profile from "./pages/Profile";
-import Analytics from "./pages/analytics";
-import Chat from "./pages/Chat";
-import Docs from "./pages/docs";
-import Features from "./pages/features";
-import Settings from "./pages/Settings";
-import NotFound from "./pages/NotFound";
+// Pages
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { IncidentDetailsPage } from './pages/IncidentDetailsPage';
+import { RunAgentPage } from './pages/RunAgentPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
-const queryClient = new QueryClient();
+/**
+ * Main Layout wrapper for authenticated dashboard pages
+ */
+const DashboardLayout: React.FC = () => {
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans antialiased selection:bg-cyan-500 selection:text-white">
+      {/* Top Navigation */}
+      <Navbar />
 
-const App = () => (
-  <ErrorBoundary>
-    {/* 1. Wrap everything in the Redux Provider */}
-    <Provider store={store}>
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <Routes>
-              {/* Landing Page */}
-              <Route path="/" element={<Index />} />
-              
-              {/* Core Application & Authentication */}
-              <Route path="/welcome" element={<Welcome />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/memorypage" element={<MemoryPage />} />
-              <Route path="/pricing" element={<Pricing />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/analytics" element={<Analytics />} />
-              <Route path="/chat" element={<Chat />} />
-              <Route path="/docs" element={<Docs />} />
-              <Route path="/features" element={<Features />} />
-              <Route path="/settings" element={<Settings />} />
-              
-              {/* 404 Fallback */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </BrowserRouter>
-        </TooltipProvider>
-      </QueryClientProvider>
-    </Provider>
-  </ErrorBoundary>
-);
+      <div className="flex flex-1 overflow-hidden">
+        {/* Left Sidebar */}
+        <Sidebar />
+
+        {/* Main Workspace Area */}
+        <main className="flex-1 overflow-y-auto bg-slate-950 p-6 lg:p-8">
+          <div className="max-w-7xl mx-auto space-y-6">
+            <Outlet />
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Router Definition
+ */
+const router = createBrowserRouter([
+  {
+    path: '/login',
+    element: <LoginPage />,
+  },
+  {
+    path: '/register',
+    element: <RegisterPage />,
+  },
+  {
+    path: '/',
+    element: <Navigate to="/dashboard" replace />,
+  },
+  {
+    /* Protected Application Routes */
+    element: <ProtectedRoute />,
+    children: [
+      {
+        element: <DashboardLayout />,
+        children: [
+          {
+            path: '/dashboard',
+            element: <DashboardPage />,
+          },
+          {
+            path: '/incidents/:id',
+            element: <IncidentDetailsPage />,
+          },
+          {
+            path: '/agent/run',
+            element: <RunAgentPage />,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    /* Fallback 404 Route */
+    path: '*',
+    element: <NotFoundPage />,
+  },
+]);
+
+export const App: React.FC = () => {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        {/* Global Toast Notifications */}
+        <Toaster 
+          theme="dark" 
+          position="top-right" 
+          toastOptions={{
+            style: {
+              background: '#0f172a',
+              borderColor: '#1e293b',
+              color: '#f8fafc',
+            },
+          }}
+        />
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+};
 
 export default App;

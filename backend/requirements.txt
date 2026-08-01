@@ -13,9 +13,12 @@ cryptography==49.0.0
 dashscope==1.26.2
 distro==1.9.0
 Django==6.0.6
-drf-spectacular
 django-cors-headers==4.9.0
+django-environ==0.12.0
 djangorestframework==3.17.1
+djangorestframework-simplejwt==5.5.0
+drf-spectacular==0.28.0
+acryl-datahub>=0.13.0
 frozenlist==1.8.0
 greenlet
 gunicorn
@@ -33,6 +36,7 @@ langchain-core
 langchain-protocol==0.0.18
 langchain-text-splitters==1.1.2
 langchain_dashscope==0.1.8
+langchain-openai>=0.1.0
 langgraph==1.2.7
 langgraph-checkpoint==4.1.1
 langgraph-prebuilt==1.1.0
@@ -42,6 +46,7 @@ markdown-it-py==4.2.0
 mdurl==0.1.2
 multidict==6.7.1
 numpy==2.5.1
+openai>=1.0.0
 orjson==3.11.9
 ormsgpack==1.12.2
 packaging==24.2
@@ -74,5 +79,3 @@ websockets==15.0.1
 xxhash==3.8.0
 yarl==1.24.2
 zstandard==0.25.0
-openai>=1.0.0
-django-environ

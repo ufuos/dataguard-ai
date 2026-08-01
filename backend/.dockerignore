@@ -1,17 +1,38 @@
-# Ignore the virtual environment
-env/
-venv/
-.venv/
-
-# Ignore python cache files
-**/__pycache__/
-*.pyc
+# Python Bytecode & Cache Files
+__pycache__/
+*.py[cod]
+*$py.class
 *.pyo
 *.pyd
 
-# Ignore IDEs and OS metadata
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Version Control & Environment Files
 .git/
-.vscode/
-.idea/
+.gitignore
+.env
+.env.*
+
+# Logs & Temporary Server Files
+*.log
+*.pot
+*.pid
+
+# Database & Storage Exclusions (PostgreSQL & SQLite local state)
+db.sqlite3
+db.sqlite3-journal
+*.sql
+*.dump
+*.tar.gz
+media/
+staticfiles/
+
+# System & IDE Artifacts
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
